@@ -1,0 +1,10 @@
+{
+  "title": "Hotline",
+  "blurb": "One of you at a 1970s traffic computer, one on the phone with a binder of feuding engineers' memos, working out which memo counts before every light goes green.",
+  "added": "2026-11-29",
+  "category": "games",
+  "tags": ["co-op", "two player", "puzzle", "talking", "1970s", "typewriter", "game"],
+  "tape": "orange",
+  "share": { "y": 10 },
+  "capture": { "width": 1200, "height": 900, "wait": 2500, "query": "?demo" }
+}

@@ -42,7 +42,7 @@ Each idea borrows the core of a game you like and adds one twist. The twist is s
 - [x] 34. Night Bus — [`nightbus/`](nightbus/)
 - [x] 35. Starter — [`starter/`](starter/)
 - [x] 36. Pinball Over It — [`overit/`](overit/)
-- [ ] 37. Hotline
+- [x] 37. Hotline — [`hotline/`](hotline/)
 - [x] 38. Regulars — [`regulars/`](regulars/)
 - [x] 39. Crossfire — [`crossfire/`](crossfire/)
 - [x] 40. Dollhouse — [`dollhouse/`](dollhouse/)
@@ -382,8 +382,10 @@ A Foddian pinball game. Pinball tables are stacked one on top of another, and th
 
 Proper pinball feel matters more than anything: weighty flippers with a little give, a nudge with a tilt warning, satisfying lights and sounds. Two flipper keys on desktop; the left and right halves of the screen on a phone. Save the highest table reached and keep a running total of height fallen. Style: each table a distinct 1990s arcade playfield (space, haunted house, circus, deep sea) with glossy art, and a dot-matrix display at the top that taunts you.
 
-## 37. Hotline
+## 37. Hotline ✅
 *Borrows: Keep Talking and Nobody Explodes · Twist: the manual is a binder of contradictory memos from engineers who disagreed*
+
+**Built 2026-11-29 as [`hotline/`](hotline/).** The machine is a flat CSS/SVG panel rather than three.js, so it reads well on a phone. Five panel types (switches, pressure dial, punch cards, fault keys, blink lamp), four shifts, and the memo rules escalate: applies-to conditions, newer wins, Duffy and DRAFTs void, then Marge's sticky notes trump. Codes are a shift number and two words, so they're easy to say aloud. A one-screen "Both, by myself" mode and a Marge-led training shift for solo play.
 
 A co-op game for two people and two screens. One player has the machine: a 1970s mainframe in a basement that's about to do something terrible, with panels of switches, dials, punch cards, blinking lights and a teletype printing error codes. The other has the manual, opened at a separate URL on their own device, and can't see the machine, so they have to talk it through. The twist is that the manual is a mess: a binder of memos from engineers who disagreed with each other ("IGNORE BRENDA'S PROCEDURE ON P.4 — it's wrong since the 1974 upgrade"), and working out which instructions apply is part of the puzzle.
 
