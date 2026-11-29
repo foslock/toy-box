@@ -132,7 +132,7 @@ const BUILD = {
       b.onclick = () => { M.sw[i] = !M.sw[i]; b.setAttribute('aria-pressed', M.sw[i]); sfx.toggle(); M.events('act', 'switches'); };
     });
     el.querySelector('[data-a=set]').onclick = () => {
-      if (M.over) return;
+      if (M.over || M.solved.switches) return;
       sfx.press();
       if (same(M.sw, mod.solution)) M.solve('switches'); else M.strike('switches');
     };
@@ -197,7 +197,7 @@ const BUILD = {
       needle.setAttribute('transform', `rotate(${(v / 100) * 180 - 90} 105 108)`);
     });
     el.querySelector('[data-a=engage]').onclick = () => {
-      if (M.over) return;
+      if (M.over || M.solved.pressure) return;
       sfx.press();
       if (M.dial === mod.solution) M.solve('pressure'); else M.strike('pressure');
     };
@@ -211,7 +211,7 @@ const BUILD = {
     const cards = el.querySelectorAll('.card');
     cards.forEach((b, i) => (b.onclick = () => { M.cardSel = M.cardSel === i ? -1 : i; cards.forEach((c, k) => c.classList.toggle('sel', k === M.cardSel)); sfx.card(); M.events('act', 'cards'); }));
     el.querySelector('[data-a=feed]').onclick = () => {
-      if (M.over || M.cardSel < 0) { sfx.tick(); return; }
+      if (M.over || M.solved.cards || M.cardSel < 0) { sfx.tick(); return; }
       sfx.feed();
       if (M.cardSel === mod.solution) M.solve('cards');
       else { M.strike('cards'); }
@@ -225,7 +225,7 @@ const BUILD = {
     const prog = el.querySelectorAll('.progress i');
     const show = () => prog.forEach((p, i) => p.classList.toggle('on', i < M.seq.length));
     el.querySelectorAll('.key').forEach((b, i) => (b.onclick = () => {
-      if (M.over) return;
+      if (M.over || M.solved.teletype) return;
       sfx.press();
       M.seq.push(KEYS[i]);
       const n = M.seq.length;
@@ -253,7 +253,7 @@ const BUILD = {
       if (!!on !== lit) { lit = !!on; lamp.className = 'jewel bigjewel ' + (lit ? 'lit' : 'off'); }
     });
     el.querySelectorAll('.pad button').forEach((b, i) => (b.onclick = () => {
-      if (M.over) return;
+      if (M.over || M.solved.lamp) return;
       sfx.press();
       if (i + 1 === mod.solution) M.solve('lamp'); else M.strike('lamp');
     }));

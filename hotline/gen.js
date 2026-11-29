@@ -318,6 +318,8 @@ export function makeMemos(R, mod, plate, shift, cfg) {
     }
     const year = shift >= 4 && i > 0 && R.chance(0.35) ? memos[i - 1].date.y : years[i];
     const date = { y: year, m: R.int(0, 11), d: R.int(1, 28) };
+    // two memos on the same day would leave "newer wins" with no answer
+    while (memos.some((x) => dateNum(x.date) === dateNum(date))) date.d = R.int(1, 28);
     const cond = shift === 1 ? R.pick(pool) : R.chance(0.25) ? { k: 'all' } : R.pick(pool);
     memos.push({
       id: `${mod.id}-${i}`, param: zone ? 'z' + zone : param, value, cond, date,
@@ -379,6 +381,9 @@ export function makeShift(code) {
     const counting = all.filter((m) => memoCounts(m, plate, cfg.rules)).length;
     if (counting === 0 || counting === all.length) continue;
     for (const m of modules) m.solution = solveModule(m, plate, cfg.rules, m.memos);
+    // don't let the switches start already set to the answer
+    const sw = modules.find((m) => m.id === 'switches');
+    if (sw && sw.solution.every((x, i) => x === sw.state.start[i])) sw.state.start[0] = !sw.state.start[0];
     return { code, shift, plate, modules, rules: cfg.rules, time: cfg.time, scribbles: R.shuffle(SCRIBBLES).slice(0, 6) };
   }
   throw new Error('could not build shift');
