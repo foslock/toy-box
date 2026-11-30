@@ -1,0 +1,10 @@
+{
+  "title": "Marco",
+  "blurb": "Lost in fog on the moor, find your friend by ear: shout Marco, listen for Polo, and walk toward it through echoes, walls, a river and the wind.",
+  "added": "2026-11-30",
+  "category": "games",
+  "tags": ["three.js", "3D audio", "first person", "fog", "walk", "game"],
+  "tape": "teal",
+  "loader": true,
+  "capture": { "width": 1200, "height": 900, "wait": 5000, "query": "?demo" }
+}

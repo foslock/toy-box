@@ -16,7 +16,7 @@ Each idea borrows the core of a game you like and adds one twist. The twist is s
 - [x] 8. Gumball Landlord — [`gumball/`](gumball/)
 - [x] 9. Mirror Knight — [`mirrorknight/`](mirrorknight/)
 - [x] 10. Draw Ahead — [`drawahead/`](drawahead/)
-- [ ] 11. Marco
+- [x] 11. Marco — [`marco/`](marco/)
 - [x] 12. Spire Keeper — [`spirekeeper/`](spirekeeper/)
 - [x] 13. Pop-Up — [`popup/`](popup/)
 - [x] 14. Hedges — [`hedges/`](hedges/)
@@ -156,8 +156,10 @@ Line Rider, except the sled is already moving. A little rider starts sliding the
 
 The world scrolls with the rider over things you have to get past: rocks to jump, gaps, gates to thread for points, wind that pushes the rider around. Score is distance plus style (air time, loops, near misses). It's an endless run that ramps up, with a daily seeded course to beat your best on. Style: the Line Rider look (white paper, blue pencil line, stick rider on a red sled) plus the odd pencil doodle in the margins.
 
-## 11. Marco
+## 11. Marco ✅
 *Borrows: Big Walk · Twist: you find your friend by sound alone, in fog*
+
+**Built 2026-11-30 as [`marco/`](marco/).** Five chapters (heather moor, stone circle, ruined farm, the ford, the ridge at dusk) and a single-player friend, Fen, rather than five or six with tower puzzles. Every sound is synthesised (formant "Mar-co"/"Po-lo" hoots in HRTF 3D audio, wind, curlews, a ferry bell, river noise), and Fen's lines are written on paper scraps placed around the screen in the direction the voice came from, so it plays on a phone without headphones. Echoes off stones and walls come back late, faint and from the wrong way; walls muffle and shorten calls; the river drowns voices near the bank; the wind shifts answers downwind. Tools: whistle (more than twice the range), Fen's torch glow, two flares. Hints get more specific the longer you look (a compass bearing, then a mark on the compass). Style: low-poly moor in heavy fog under a paper grain, with every card a page of a ruled walking notebook in IM Fell English. Cut: the tower puzzle, a torch of your own, real speech.
 
 A first-person walk across a foggy moor to find a friend by sound. You got separated on a hike, and the fog is too thick to see more than a few metres. Hold a button to call out, and your friend calls back from somewhere out there with the two-note hoot you agreed on (synthesized, with subtitles for what they actually say), placed in 3D audio. But the hills echo, the wind carries voices, streams drown them out, and your friend moves too, sometimes toward you and sometimes the wrong way. Along the way you find more tools: a whistle that carries further, a torch whose light glows through the fog, a flare.
 

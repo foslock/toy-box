@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Marco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f1ead6; --paper-2: #e8dfc6; --ink: #2a2b36; --ink-2: rgba(42, 43, 54, .72); --ink-3: rgba(42, 43, 54, .48);
+    --rule: rgba(92, 122, 156, .22); --margin: rgba(178, 58, 44, .38); --red: #9b3424; --fog: #d9dcd4;
+    --serif: "IM Fell English", "Iowan Old Style", Georgia, serif; --sc: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--fog); color: var(--ink); font: 400 17px/1.4 var(--serif); overflow: hidden; -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+  #c.dragging { cursor: grabbing; }
+  button { font-family: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* the fog's own grain, laid over everything like the tooth of the paper */
+  .grain { position: fixed; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(60, 56, 48, .32) 100%); }
+
+  /* ---------- notebook paper, used for every card and scrap ---------- */
+  .paper { background-color: var(--paper);
+    background-image: linear-gradient(90deg, transparent 33px, var(--margin) 33px, var(--margin) 34px, transparent 34px),
+      repeating-linear-gradient(180deg, transparent 0 25px, var(--rule) 25px 26px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -18px rgba(40, 36, 30, .55), 0 2px 4px rgba(40, 36, 30, .18); }
+  .scrap { background: var(--paper); box-shadow: 0 6px 16px -8px rgba(40, 36, 30, .55), 0 1px 2px rgba(40, 36, 30, .2); }
+
+  /* ---------- top bar ---------- */
+  .top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; align-items: center; z-index: 3; }
+  .chap { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 62px; margin: 0; z-index: 3; pointer-events: none;
+    font: 400 15px/1.2 var(--sc); letter-spacing: .06em; color: var(--ink); padding: 8px 12px 7px; border-radius: 2px; transform: rotate(-.6deg); }
+  .chap b { font-weight: 400; color: var(--red); margin-right: 6px; }
+  .compass { width: 46px; height: 46px; border-radius: 50%; position: relative; flex: none; }
+  .compass svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .compass .rose { transition: none; }
+  .compass .hint { opacity: 0; transition: opacity .6s; }
+  .compass.hinting .hint { opacity: 1; }
+  .menu { width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .menu svg { width: 20px; height: 20px; }
+  button:focus-visible { outline: 2px dashed var(--red); outline-offset: 3px; }
+
+  /* ---------- tutorial note pinned to the top ---------- */
+  .note { position: fixed; left: 50%; top: max(66px, calc(env(safe-area-inset-top) + 58px)); transform: translateX(-50%) rotate(.5deg); z-index: 2;
+    width: min(440px, calc(100vw - 28px)); box-sizing: border-box; padding: 9px 16px 10px 46px; pointer-events: none; transition: opacity .4s;
+    font: 400 17px/26px var(--serif); color: var(--ink); }
+  .note::before { content: ""; position: absolute; left: 14px; top: 13px; width: 15px; height: 15px; border: 1.5px solid var(--ink); border-radius: 2px; }
+  .note.done::after { content: ""; position: absolute; left: 17px; top: 9px; width: 8px; height: 15px; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+  .note.out { opacity: 0; }
+  .note kbd, .card kbd { font: 400 14px/1 var(--sc); padding: 1px 5px 2px; border: 1px solid var(--ink-3); border-radius: 3px; }
+  .note .step { font: 400 12px/1 var(--sc); letter-spacing: .1em; color: var(--red); display: block; margin: 2px 0 -1px; }
+
+  /* ---------- what you hear, written where you heard it ---------- */
+  #subs { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .sub { position: absolute; left: 0; top: 0; max-width: min(250px, 62vw); box-sizing: border-box; padding: 7px 12px 8px; border-radius: 1px;
+    font: italic 400 17px/1.25 var(--serif); color: var(--ink); text-align: center; opacity: 0; transition: opacity .35s; will-change: transform; }
+  .sub.on { opacity: 1; }
+  .sub.fade { opacity: 0; transition: opacity 1.2s; }
+  .sub .who { display: block; font: normal 400 11px/1 var(--sc); letter-spacing: .14em; color: var(--red); margin-bottom: 3px; }
+  .sub.echo { background: transparent; box-shadow: none; color: rgba(42, 43, 54, .62); font-size: 16px; text-shadow: 0 0 6px rgba(241, 234, 214, .9), 0 0 2px rgba(241, 234, 214, .9); }
+  .sub.echo.on { opacity: .85; }
+  .sub .arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+  .sub .arrow::before { content: ""; position: absolute; left: -7px; top: -9px; border: 7px solid transparent; border-bottom: 9px solid var(--ink); transform: translateY(var(--off)); }
+  .sub.echo .arrow { display: none; }
+  .said { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1; pointer-events: none; margin: 0;
+    font: italic 400 18px/1.25 var(--serif); color: var(--ink); text-align: center; max-width: calc(100vw - 280px); opacity: 0; transition: opacity .4s;
+    text-shadow: 0 0 8px rgba(241, 234, 214, .95), 0 0 3px rgba(241, 234, 214, .95); }
+  .said.on { opacity: 1; }
+  .said .who { font: normal 400 11px/1 var(--sc); letter-spacing: .14em; color: var(--red); margin-right: 6px; }
+
+  /* ---------- the things in your pockets ---------- */
+  .tools { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; z-index: 2; }
+  .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; padding: 0; cursor: pointer; touch-action: none; }
+  .tool .disc { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--paper);
+    box-shadow: 0 0 0 2px var(--ink) inset, 0 0 0 5px var(--paper) inset, 0 0 0 6px rgba(42, 43, 54, .35) inset, 0 8px 18px -8px rgba(40, 36, 30, .6); transition: transform .08s; }
+  .tool.big .disc { width: 84px; height: 84px; }
+  .tool svg { width: 30px; height: 30px; }
+  .tool.big svg { width: 38px; height: 38px; }
+  .tool .lab { font: 400 13px/1 var(--sc); letter-spacing: .1em; color: var(--ink); padding: 3px 6px 4px; background: var(--paper); border-radius: 2px; box-shadow: 0 2px 6px -3px rgba(40, 36, 30, .5); }
+  .tool .lab kbd { font: inherit; color: var(--ink-3); margin-left: 4px; }
+  .tool:active .disc, .tool.press .disc { transform: scale(.93); }
+  .tool.cool .disc { opacity: .55; }
+  .tool .count { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: var(--paper); font: 400 13px/20px var(--sc); text-align: center; }
+  .tool.empty { opacity: .35; pointer-events: none; }
+  .touchy .tool .lab kbd { display: none; }
+  .stick { position: fixed; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s;
+    box-shadow: 0 0 0 2px rgba(42, 43, 54, .45) inset; background: rgba(241, 234, 214, .25); }
+  .stick.on { opacity: 1; }
+  .stick::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+    background: var(--paper); box-shadow: 0 0 0 2px var(--ink) inset, 0 4px 10px -4px rgba(40, 36, 30, .6); transform: translate(var(--sx, 0px), var(--sy, 0px)); }
+  .movehint { position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 1; pointer-events: none; margin: 0;
+    font: 400 13px/1.3 var(--sc); letter-spacing: .08em; color: var(--ink); background: var(--paper); padding: 5px 9px 6px; border-radius: 2px;
+    box-shadow: 0 4px 10px -5px rgba(40, 36, 30, .5); transform: rotate(-1deg); transition: opacity .6s; }
+  .movehint:empty { display: none; }
+  .movehint.gone { opacity: 0; }
+  body.carded .tools, body.carded .note, body.carded .said, body.carded #subs, body.carded .movehint { visibility: hidden; }
+
+  /* ---------- cards: pages of the walking notebook ---------- */
+  .card { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    background: rgba(205, 206, 196, .45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); overflow: auto; box-sizing: border-box; transition: opacity .5s; }
+  .card.leaving { opacity: 0; pointer-events: none; }
+  .page { position: relative; width: min(470px, 100%); box-sizing: border-box; padding: 26px 26px 22px 54px; transform: rotate(-.7deg); max-height: 100%; overflow: auto; }
+  .page.title { width: min(520px, 100%); }
+  .page h1 { margin: 0; font: 400 78px/.95 var(--sc); letter-spacing: .02em; color: var(--ink); }
+  .page h2 { margin: 0 0 2px; font: 400 36px/1.05 var(--serif); }
+  .page .kick { margin: 0 0 8px; font: 400 14px/1.2 var(--sc); letter-spacing: .14em; color: var(--red); }
+  .page p { margin: 0 0 12px; font-size: 18px; line-height: 26px; }
+  .page .sm { font-size: 15.5px; line-height: 22px; color: var(--ink-2); }
+  .page ol.chapters { list-style: none; margin: 8px 0 16px; padding: 0; }
+  .chapters li { display: flex; align-items: baseline; gap: 10px; min-height: 26px; font-size: 18px; line-height: 26px; }
+  .chapters li .n { width: 30px; font: 400 15px/26px var(--sc); color: var(--red); flex: none; }
+  .chapters li.locked { color: var(--ink-3); }
+  .chapters li button { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+  .chapters li .tick { color: var(--red); margin-left: auto; font-size: 15px; white-space: nowrap; }
+  .pocket { margin: 14px 0 16px; padding: 10px 14px 11px; border: 1.5px dashed var(--ink-3); border-radius: 3px; }
+  .pocket .kick { margin-bottom: 4px; }
+  .pocket p { margin: 0 0 6px; font-size: 16.5px; line-height: 23px; }
+  .pocket p:last-child { margin: 0; }
+  .talk { margin: 4px 0 14px; padding: 0; list-style: none; }
+  .talk li { font-size: 18px; line-height: 26px; margin-bottom: 4px; }
+  .talk li b { font: 400 13px/1 var(--sc); letter-spacing: .12em; color: var(--red); margin-right: 8px; }
+  .talk li.you b { color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .stamp { flex: 1 1 auto; min-height: 50px; padding: 0 20px; border: 2px solid var(--red); border-radius: 3px; background: transparent; color: var(--red); cursor: pointer;
+    font: 400 19px/1 var(--sc); letter-spacing: .1em; transform: rotate(.4deg); transition: background-color .12s, transform .08s; }
+  .stamp.solid { background: var(--red); color: var(--paper); }
+  .stamp:hover { background: rgba(155, 52, 36, .08); }
+  .stamp.solid:hover { background: #87291b; }
+  .stamp:active { transform: rotate(.4deg) translateY(1px); }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0 0; font-size: 16px; line-height: 23px; }
+  .keys dt { font: 400 14px/23px var(--sc); letter-spacing: .06em; color: var(--red); }
+  .keys dd { margin: 0; }
+  .fine { font-size: 14.5px !important; line-height: 20px !important; color: var(--ink-3) !important; margin: 14px 0 0 !important; }
+
+  @media (max-width: 560px) {
+    .page { padding: 20px 18px 18px 46px; background-image: linear-gradient(90deg, transparent 29px, var(--margin) 29px, var(--margin) 30px, transparent 30px), repeating-linear-gradient(180deg, transparent 0 25px, var(--rule) 25px 26px); }
+    .page h1 { font-size: 60px; }
+    .page h2 { font-size: 30px; }
+    .page p { font-size: 17px; line-height: 24px; }
+    .tool .disc { width: 56px; height: 56px; }
+    .tool.big .disc { width: 76px; height: 76px; }
+    .tools { gap: 8px; }
+    .said { max-width: calc(100vw - 40px); bottom: max(124px, calc(env(safe-area-inset-bottom) + 112px)); }
+    .chap { font-size: 13px; padding: 7px 10px 6px; }
+  }
+  @media (max-height: 500px) {
+    .page { padding-top: 16px; padding-bottom: 14px; }
+    .page h1 { font-size: 50px; }
+    .page p { margin-bottom: 8px; }
+    .note { top: max(10px, env(safe-area-inset-top)); width: min(400px, calc(100vw - 260px)); font-size: 15.5px; line-height: 22px; padding: 6px 12px 7px 40px; }
+    .note::before { top: 9px; left: 12px; }
+    .tool .disc { width: 52px; height: 52px; }
+    .tool.big .disc { width: 66px; height: 66px; }
+    .said { bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 420px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .sub, .note { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Fog on a moor, seen through your own eyes"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<p class="chap paper" id="chap" hidden><b id="chapN">I</b><span id="chapName">The Heather</span></p>
+<div class="top" id="top">
+  <div class="compass scrap" id="compass" aria-hidden="true">
+    <svg viewBox="-23 -23 46 46">
+      <g class="rose" id="rose">
+        <path d="M0 -17 L4 0 L0 3 L-4 0Z" fill="#9b3424"/><path d="M0 17 L4 0 L0 -3 L-4 0Z" fill="#2a2b36" opacity=".7"/>
+        <text x="0" y="-9.5" font-family="IM Fell English SC, Georgia, serif" font-size="9" text-anchor="middle" fill="#2a2b36" transform="translate(-9 6)">N</text>
+      </g>
+      <g class="hint" id="cHint"><circle cx="0" cy="-19" r="3" fill="#9b3424"/></g>
+    </svg>
+  </div>
+  <button class="menu scrap" id="menuBtn" type="button" aria-label="Notebook (menu)">
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#2a2b36" stroke-width="1.7" stroke-linecap="round"><path d="M4 5.5h12M4 10h12M4 14.5h9"/></svg>
+  </button>
+</div>
+<div id="subs" aria-hidden="true"></div>
+<p class="said" id="said"></p>
+<div class="note paper out" id="note" role="status"></div>
+<p class="movehint" id="moveHint"></p>
+<div class="stick" id="stick" aria-hidden="true"></div>
+<div class="tools" id="tools">
+  <button class="tool" id="bFlare" type="button" hidden><span class="disc"><svg viewBox="0 0 32 32" fill="none" stroke="#2a2b36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 29V15"/><path d="M12 15h8l-1-4h-6z"/><path d="M16 9V6M11 8l-2-2M21 8l2-2M9 12H6M23 12h3"/></svg></span><span class="count" id="flareN">2</span><span class="lab">Flare<kbd>G</kbd></span></button>
+  <button class="tool" id="bWhistle" type="button" hidden><span class="disc"><svg viewBox="0 0 32 32" fill="none" stroke="#2a2b36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h13a6 6 0 1 1-6 6v-2H5z"/><circle cx="18" cy="19" r="2"/><path d="M22 9l2-3M26 12l3-1"/></svg></span><span class="lab">Whistle<kbd>F</kbd></span></button>
+  <button class="tool big" id="bCall" type="button"><span class="disc"><svg viewBox="0 0 32 32" fill="none" stroke="#2a2b36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12v8h4l8 5V7l-8 5z"/><path d="M21 12a5 5 0 0 1 0 8M24 9a9 9 0 0 1 0 14"/></svg></span><span class="lab">Call<kbd>Space</kbd></span></button>
+</div>
+<div class="card" id="card"><div class="page paper" id="page" role="dialog" aria-modal="true"></div></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+} }</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
