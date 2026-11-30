@@ -12,6 +12,8 @@ if (touchy) document.body.classList.add('touchy');
 
 const world = new World(canvas);
 const sound = new Sound();
+// the ferry bell, written where it rang so the ford can be found with the sound off
+sound.onBell = (x, z) => { if (g && !paused && Math.hypot(x - g.x, z - g.z) < 75) caption('dong... (a bell, by the water)', { x, z }, 'echo', 2.6); };
 let g = null;
 let paused = true, hold = false;
 const view = { bob: 0, torch: 0, wave: false };
@@ -202,6 +204,7 @@ function startChapter(i) {
   $('moveHint').classList.toggle('gone', !touchy || i > 1);
   if (i === 0) { tut = { i: 0, looked: 0, wait: false }; tutSet(0); } else { tut = null; note.classList.add('out'); }
   foundAt = null;
+  clearTimeout(hintTimer); $('compass').classList.remove('hinting');
 }
 function updateFlares() {
   if (!g) return;
@@ -231,6 +234,8 @@ function placeSubs(dt) {
   const W = innerWidth, H = innerHeight;
   const cx = W / 2, cy = H * 0.53, rx = Math.min(W * 0.36, W / 2 - 130), ry = H * 0.27;
   const yMax = H - (touchy ? 190 : 60);
+  // keep Fen's words below the tutorial note, which asks you to bring them to the top
+  const yMin = note.classList.contains('out') ? 70 : Math.max(70, note.getBoundingClientRect().bottom + 8);
   for (let i = subs.length - 1; i >= 0; i--) {
     const s = subs[i];
     s.t += dt;
@@ -240,7 +245,7 @@ function placeSubs(dt) {
     let x = cx - Math.sin(rel) * rx, y = cy - Math.cos(rel) * ry;
     const w = s.w || 200, h = s.h || 50;
     x = Math.max(8 + w / 2, Math.min(W - 8 - w / 2, x));
-    y = Math.max(70 + h / 2, Math.min(yMax - h / 2, y));
+    y = Math.max(yMin + h / 2, Math.min(yMax - h / 2, y));
     s.el.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px)`;
     const a = s.el.querySelector('.arrow');
     if (a) {

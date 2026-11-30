@@ -76,7 +76,7 @@ export class Sound {
       let bx = g.x, bd = 1e9;
       for (let x = g.x - 30; x <= g.x + 30; x += 2) { const d = Math.hypot(x - g.x, riverZ(x) - g.z); if (d < bd) { bd = d; bx = x; } }
       setPos(this.river.pan, bx, 0.3, riverZ(bx), t);
-      if (t > this.nextBell) { this.nextBell = t + 4.5 + Math.random() * 3; this.bell(FORD_X + 1.6, riverZ(FORD_X) - 4.4); }
+      if (t > this.nextBell) { this.nextBell = t + 4.5 + Math.random() * 3; const bx = FORD_X + 1.6, bz = riverZ(FORD_X) - 4.4; this.bell(bx, bz); this.onBell?.(bx, bz); }
     }
     if (t > this.nextBird) {
       this.nextBird = t + 9 + Math.random() * 14;
