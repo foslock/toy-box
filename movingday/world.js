@@ -175,8 +175,16 @@ export class World {
     const it = this.held; if (!it) return false;
     this.held = null; it.state = 'fall'; it.vy = 0;
     // if it was jammed into something (held right up against a wall), lift it free
-    let n = 0;
+    let n = 0; const p0 = [...it.pos];
     while (this.itemBlocked(it, it.pos, it.s, false) && n < 80) { it.pos[1] += Math.max(0.01, it.hmax * it.s * 0.08); n++; }
+    // still in something (pressed against a wall): pull it back towards you and let it fall at your feet
+    if (this.itemBlocked(it, it.pos, it.s, false)) {
+      const e = this.eye(); it.pos = p0;
+      for (let t = 0.1; t < 1.05; t += 0.1) {
+        const q = p0.map((v, i) => v + (e[i] - v) * t);
+        if (!this.itemBlocked(it, q, it.s, false)) { it.pos = q; break; }
+      }
+    }
     const [a, b] = this.itemBox(it); const [pa, pb] = this.playerBox();
     it.ghost = boxHit(a, b, pa, pb);
     this.events.push({ t: 'drop', item: it });
@@ -261,7 +269,11 @@ export class World {
         it.state = 'fall'; it.vy = 0;
       }
       it.vy -= GRAV * dt; if (it.vy < -30) it.vy = -30;
-      const dy = it.vy * dt;
+      let dy = it.vy * dt;
+      // sweep in short steps so small, fast things can't pass through a floor or a thin board
+      const sub = Math.max(0.02, Math.min(0.1, it.half[1] * it.s));
+      while (-dy > sub && !this.itemBlocked(it, [it.pos[0], it.pos[1] - sub, it.pos[2]], it.s, !it.ghost)) { it.pos[1] -= sub; dy += sub; }
+      if (-dy > sub) dy = -sub; // the next step down is blocked: find the contact inside it
       const q = [it.pos[0], it.pos[1] + dy, it.pos[2]];
       if (!this.itemBlocked(it, q, it.s, !it.ghost)) { it.pos = q; }
       else {

@@ -505,7 +505,7 @@ $('hintBtn').onclick = () => {
 };
 $('inv').onclick = () => $('inv').classList.toggle('mini');
 $('startBtn').onclick = () => { save.tut = false; start(0); };
-$('carryBtn').onclick = () => start(save.reached);
+$('carryBtn').onclick = () => start(Math.min(save.reached, 4));
 $('stayBtn').onclick = () => { $('end').hidden = true; mode = 'play'; showHUD(true); $('inv').hidden = true; note('Put things where you like. It\'s your place now.', { sig: '', dur: 6 }); requestLock(); };
 $('againBtn').onclick = () => { $('end').hidden = true; save.reached = 0; store(); start(0); };
 if (save.reached > 0) { const L = makeLevel(Math.min(save.reached, 4)); $('carryBtn').hidden = false; $('carryBtn').textContent = `Carry on: ${L.title}`; }
