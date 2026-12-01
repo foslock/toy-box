@@ -26,7 +26,7 @@ Each idea borrows the core of a game you like and adds one twist. The twist is s
 - [x] 18. Needle — [`needle/`](needle/)
 - [x] 19. Ladder — [`ladder/`](ladder/)
 - [x] 20. Chat Dungeon — [`chatdungeon/`](chatdungeon/)
-- [ ] 21. Moving Day
+- [x] 21. Moving Day — [`movingday/`](movingday/)
 - [x] 22. Poker Squares — [`fivebyfive/`](fivebyfive/)
 - [x] 23. High Tide — [`hightide/`](hightide/)
 - [x] 24. Try Finger — [`tryfinger/`](tryfinger/)
@@ -242,8 +242,10 @@ A roguelite made to be played on a Twitch stream, where chat is the dungeon mast
 
 It must be fully playable alone too: with no channel set, a simulated chat of fake users does the same things, each with a personality (the one who always spams !curse, the kind one who blesses). Keep the layout clean enough to capture in OBS, with a readable chat feed and big names. Style: a punchy, bright dungeon crawler with chunky outlines and big hit effects, easy to read on a stream at 720p.
 
-## 21. Moving Day
+## 21. Moving Day ✅
 *Borrows: Superliminal · Twist: forced perspective, but the job is getting everything into the moving van*
+
+**Built 2026-12-01 as [`movingday/`](movingday/).** Five spaces (bedroom, kitchen, stairwell, lobby, street) and a closing room where everything you packed rains in. Red TO VAN stickers mark what has to go into each room's open box; the street's van is a toy you grow to full size and climb into. Things keep their own orientation and only move straight down when dropped (no tipping), and a box-sized thing resting on the box rim drops in. Cut: rooms getting stranger as you go, a packing puzzle in the van itself, realistic lighting (it's soft flat-shaded three.js with painted canvas textures).
 
 A first-person forced-perspective puzzle game set on moving day. You have to get everything out of a small apartment and into the moving van, but the couch won't fit through the door, the piano won't go down the stairs, and the van is tiny. When you pick something up, it stays the same size on screen as you move your view. Set it down against something far away and it becomes enormous; set it on the floor right in front of you and it's tiny. Shrink the fridge to fit it through the cat flap, grow a shoebox into a bridge over a gap, stack giant books to reach a high window.
 

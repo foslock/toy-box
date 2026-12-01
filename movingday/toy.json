@@ -1,0 +1,10 @@
+{
+  "title": "Moving Day",
+  "blurb": "Empty a flat into the van in first person, where things stay the size they look: shrink the wardrobe to pack it, grow a cereal box into a step.",
+  "added": "2026-12-01",
+  "category": "games",
+  "tags": ["three.js", "first person", "puzzle", "forced perspective", "game"],
+  "tape": "red",
+  "loader": true,
+  "capture": { "width": 1200, "height": 900, "wait": 6000, "query": "?demo" }
+}
