@@ -1,0 +1,10 @@
+{
+  "title": "Heirloom",
+  "blurb": "Open a walnut puzzle box four generations added to: slide, wind, dial a 1944 exchange, play back a 1977 tape and crack a flip phone to reach its heart.",
+  "added": "2026-12-02",
+  "category": "games",
+  "tags": ["three.js", "puzzle", "puzzle box", "escape", "story", "game"],
+  "tape": "orange",
+  "loader": true,
+  "capture": { "width": 1200, "height": 900, "wait": 7000, "query": "?demo" }
+}

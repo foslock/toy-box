@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Heirloom</title>
+<meta name="description" content="A walnut puzzle box that four generations of one family added to. Turn it in your hands, slide, wind, dial and listen your way down to the secret at its heart.">
+<meta name="theme-color" content="#0b0705">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Gochi+Hand&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Silkscreen&family=Tiny5&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #efe4cb; --paper2: #e2d2ae; --ink: #2b1d12; --sepia: #6e4c2c; --wax: #8a2118; --brass: #c79a4a; --brass2: #8f6a2c; --leather: #2a180e;
+    --fell: 'IM Fell English', Georgia, serif; --fellsc: 'IM Fell English SC', Georgia, serif;
+    --type: 'Courier Prime', 'Courier New', monospace; --hand: 'Gochi Hand', 'Comic Sans MS', cursive; --pix: 'Silkscreen', monospace; --pix2: 'Tiny5', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0b0705; color: var(--paper); font: 17px/1.45 var(--fell); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #vig { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgba(8,4,2,.55) 100%); }
+  #grain { position: fixed; inset: -50%; pointer-events: none; z-index: 1; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+
+  /* ---- brass plaques */
+  .plaque { font: 17px/1 var(--fellsc); letter-spacing: .04em; color: #2a1a08; min-height: 42px; padding: 11px 15px 10px; border-radius: 4px;
+    background: linear-gradient(180deg, #f0d58e 0%, #c99a46 38%, #a77a31 62%, #d6ae62 100%);
+    box-shadow: inset 0 1px 0 rgba(255,245,210,.8), inset 0 -2px 3px rgba(70,40,10,.45), 0 2px 0 #5a3d15, 0 5px 12px rgba(0,0,0,.5);
+    text-shadow: 0 1px 0 rgba(255,240,200,.55); display: inline-flex; align-items: center; justify-content: center; gap: 8px; position: relative; }
+  .plaque::before, .plaque::after { content: ''; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff2c8, #6d4c18 70%); }
+  .plaque::before { left: 5px; } .plaque::after { right: 5px; }
+  .plaque:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,245,210,.8), inset 0 -2px 3px rgba(70,40,10,.45), 0 0 0 #5a3d15, 0 2px 6px rgba(0,0,0,.5); }
+  .plaque:focus-visible, .slot:focus-visible, .tab:focus-visible { outline: 2px solid #f3dc9c; outline-offset: 3px; }
+  .plaque.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--sepia); text-shadow: none; }
+  .plaque.quiet::before, .plaque.quiet::after { display: none; }
+  .plaque svg { width: 20px; height: 20px; }
+
+  /* ---- HUD */
+  #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; }
+  #hud .plaque { padding: 10px 12px 9px 14px; }
+  #hud .plaque span.n { font: 13px/1 var(--fell); opacity: .8; }
+  #hintBtn.ready { animation: warm 2.4s ease-in-out infinite; }
+  @keyframes warm { 50% { filter: brightness(1.18) drop-shadow(0 0 6px rgba(255,210,120,.7)); } }
+  #soundBtn.off svg .w { display: none; }
+
+  /* ---- inventory: a leather tray */
+  #inv { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; padding: 9px 12px;
+    background: radial-gradient(ellipse at 50% 20%, #4a2c19, #2a180e 75%); border-radius: 10px;
+    box-shadow: inset 0 0 0 2px #1a0e07, inset 0 0 0 5px transparent, 0 8px 22px rgba(0,0,0,.6); }
+  #inv::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed rgba(201,160,90,.55); border-radius: 7px; pointer-events: none; }
+  .slot { width: 60px; height: 60px; border-radius: 7px; display: grid; place-items: center; position: relative; z-index: 1;
+    background: radial-gradient(circle at 50% 40%, rgba(255,230,180,.08), rgba(0,0,0,.25)); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+  .slot svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+  .slot.on { box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 0 0 2px #f0cf7c, 0 0 16px rgba(255,200,110,.55); }
+  .slot .lbl { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font: 11px/1 var(--fellsc); color: #e9cf96; letter-spacing: .05em; }
+
+  /* ---- paper slips */
+  .slip { background: linear-gradient(176deg, var(--paper), var(--paper2)); color: var(--ink); border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 10px 26px rgba(0,0,0,.55); }
+  #coach { position: fixed; top: max(64px, calc(env(safe-area-inset-top) + 58px)); left: 50%; transform: translateX(-50%) rotate(-.6deg); z-index: 4; width: min(440px, calc(100vw - 28px));
+    padding: 14px 20px 13px 44px; font: italic 18px/1.35 var(--fell); pointer-events: none; transition: opacity .3s; }
+  #coach::before { content: ''; position: absolute; left: 16px; top: 18px; width: 13px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9b0, #a4772b 55%, #4d3310); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  #coach .step { display: block; font: 12px/1 var(--fellsc); letter-spacing: .12em; color: var(--sepia); margin-bottom: 4px; font-style: normal; }
+  #coach.fade { opacity: 0; }
+  #tip { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px); transform: translateX(-50%) rotate(.5deg); z-index: 6; max-width: min(420px, calc(100vw - 28px));
+    padding: 10px 16px 9px; font: italic 17px/1.3 var(--fell); text-align: center; pointer-events: none; transition: opacity .35s, transform .35s; }
+  #tip.gone { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  body.noinv #tip { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 16px); }
+
+  /* ---- overlays */
+  .cover { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(8,4,2,.55); overflow: auto; }
+  .cover.clear { background: linear-gradient(180deg, rgba(8,4,2,.0) 30%, rgba(8,4,2,.65)); }
+  .card { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px 30px 24px; }
+  .card.paper { background:
+      repeating-linear-gradient(90deg, rgba(120,90,50,.045) 0 1px, transparent 1px 7px),
+      radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(140,95,40,.25)),
+      linear-gradient(176deg, var(--paper), var(--paper2));
+    color: var(--ink); border-radius: 2px; box-shadow: 0 14px 40px rgba(0,0,0,.65); }
+  h1, h2 { font-family: var(--fellsc); font-weight: 400; margin: 0; letter-spacing: .08em; }
+  .rule { height: 12px; margin: 10px auto 14px; width: 70%; background:
+    radial-gradient(circle, var(--sepia) 0 3px, transparent 3.5px) center / 12px 12px no-repeat,
+    linear-gradient(var(--sepia), var(--sepia)) center / 100% 1px no-repeat; opacity: .8; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+  .small { font: 13.5px/1.5 var(--fell); color: var(--sepia); }
+  kbd { font: 12px/1 var(--type); border: 1px solid currentColor; border-radius: 3px; padding: 2px 4px; }
+  body.touch .k-only { display: none; } body:not(.touch) .t-only { display: none; }
+
+  #title { background: linear-gradient(180deg, rgba(8,4,2,.0) 25%, rgba(8,4,2,.75)); align-items: end; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  #title .card { text-align: center; padding-top: 26px; }
+  #title h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1; letter-spacing: .14em; margin-right: -.14em; }
+  #title .by { font: italic 18px/1.4 var(--fell); margin: 0 auto; max-width: 400px; }
+  #title .controls { margin-top: 14px; }
+
+  /* ---- letters, one look per era */
+  #letter .card { width: min(500px, 100%); padding: 0; background: none; box-shadow: none; }
+  .letter { position: relative; padding: 28px 28px 22px; color: var(--ink); box-shadow: 0 14px 40px rgba(0,0,0,.7); }
+  .letter .head { margin-bottom: 12px; }
+  .letter p { margin: 0 0 .7em; }
+  .letter .sign { text-align: right; margin-top: 6px; }
+  .letter .fold { display: flex; justify-content: center; margin-top: 16px; }
+  .e1889 { font: italic 18.5px/1.5 var(--fell); background:
+      repeating-linear-gradient(90deg, rgba(120,90,50,.05) 0 1px, transparent 1px 6px),
+      radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(140,95,40,.3)), linear-gradient(176deg, #f3e8cf, #e6d4ad); transform: rotate(-.4deg); }
+  .e1889 .head { font-size: 15px; color: var(--sepia); }
+  .e1889 .sign { font-size: 22px; }
+  .e1944 { font: 15.5px/1.55 var(--type); background: linear-gradient(#ecebe2, #dcdacb); transform: rotate(.5deg); }
+  .e1944 .head { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1.5px solid #333; padding-bottom: 6px; }
+  .e1944::before { content: ''; position: absolute; top: -9px; left: 38%; width: 92px; height: 24px; background: rgba(225,215,170,.85); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .e1977 { font: 21px/1.32 var(--hand); color: #1f2b66; background:
+      linear-gradient(90deg, transparent 34px, rgba(200,60,60,.55) 34px 35.5px, transparent 35.5px),
+      repeating-linear-gradient(180deg, transparent 0 27px, rgba(70,110,190,.35) 27px 28px), #fbf7ea; padding-left: 48px; transform: rotate(-.8deg); }
+  .e1977 .head { color: #fff; font-size: 22px; margin: -28px -28px 14px -48px; padding: 12px 20px 8px 48px;
+    background: linear-gradient(180deg, #d2561a 0 36%, #e5952b 36% 64%, #7a3b1b 64%); text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .e1977 p { margin-bottom: 28px; line-height: 28px; }
+  .e2004 { font: 15px/1.6 var(--pix2); color: #102236; background: linear-gradient(#c6e3f0, #93c3da); border: 14px solid #b7bcc3; border-radius: 18px;
+    box-shadow: inset 0 0 0 2px #1b3550, 0 14px 40px rgba(0,0,0,.7); }
+  .e2004 .head { font: 13px/1 var(--pix); background: #1b3550; color: #e8f6ff; margin: -28px -28px 14px; padding: 10px 14px; letter-spacing: .04em; }
+  .e2004 .plaque { font-family: var(--pix); font-size: 13px; }
+  .eyou { font: italic 19px/1.5 var(--fell); background: #fbfaf5; transform: rotate(.3deg); }
+  .eyou .head { font: 13px/1 var(--fellsc); color: var(--sepia); letter-spacing: .1em; }
+
+  /* ---- the book */
+  #book .card { width: min(460px, 100%); }
+  #book h2 { text-align: center; font-size: 28px; }
+  .tabs { display: grid; gap: 8px; margin-top: 6px; }
+  .tab { display: flex; justify-content: space-between; align-items: baseline; width: 100%; text-align: left; padding: 12px 14px 10px; border-radius: 2px;
+    background: rgba(255,250,235,.55); box-shadow: inset 0 0 0 1px rgba(110,76,44,.35); color: var(--ink); font: italic 18px/1.2 var(--fell); }
+  .tab b { font: 13px/1 var(--fellsc); font-style: normal; color: var(--sepia); letter-spacing: .08em; font-weight: 400; }
+  .tab[disabled] { opacity: .45; cursor: default; font-style: normal; }
+  .tab.t1944 { font: 15px/1.2 var(--type); } .tab.t1977 { font: 20px/1 var(--hand); color: #1f2b66; } .tab.t2004 { font: 14px/1 var(--pix2); color: #102236; background: rgba(190,225,240,.7); }
+
+  /* ---- hint */
+  #hint .card { width: min(420px, 100%); text-align: center; }
+  #hint .say { font: italic 21px/1.4 var(--fell); margin: 6px 0 8px; }
+  #hint .lv { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+  #hint .lv i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--sepia); }
+  #hint .lv i.on { background: var(--sepia); }
+
+  /* ---- loupe view */
+  #lens { position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255,214,150,.06) 0 calc(var(--r) - 2px), rgba(8,5,2,.9) calc(var(--r) + 1px)); --r: min(40vmin, 300px); }
+  #lens::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2 + 18px); height: calc(var(--r) * 2 + 18px); transform: translate(-50%, -50%); border-radius: 50%;
+    border: 9px solid #b38a3e; box-shadow: inset 0 0 0 2px #e7c77c, inset 0 0 26px 6px rgba(0,0,0,.6), 0 0 0 2px #5b3d14; }
+  #lensX { position: fixed; z-index: 6; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px); transform: translateX(-50%); }
+
+  /* ---- end */
+  #end .card { text-align: center; }
+  #end textarea { width: 100%; min-height: 84px; margin-top: 10px; padding: 10px 12px; font: italic 18px/1.4 var(--fell); color: var(--ink); border: 0; border-radius: 2px;
+    background: repeating-linear-gradient(180deg, transparent 0 25px, rgba(110,76,44,.3) 25px 26px), #fbf7ea; resize: none; -webkit-user-select: text; user-select: text; }
+  #end .stat { font: italic 16px/1.4 var(--fell); color: var(--sepia); }
+
+  @media (max-width: 520px) {
+    #hud .plaque .t { display: none; }
+    #hud .plaque { padding: 10px 13px 9px; }
+    .card { padding: 24px 20px 20px; }
+    .letter { padding: 24px 20px 18px; }
+    .e1977 { padding-left: 46px; } .e1977 .head { margin: -24px -20px 14px -46px; }
+    .e2004 .head { margin: -24px -20px 14px; }
+    #coach { font-size: 17px; }
+  }
+  @media (max-height: 460px) {
+    #coach { top: 10px; left: max(66px, env(safe-area-inset-left)); transform: rotate(-.6deg); width: min(380px, calc(100vw - 66px - 290px)); font-size: 15.5px; padding: 9px 14px 8px 36px; }
+    #tip, body.noinv #tip { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); transform: rotate(.5deg); max-width: min(300px, calc(50vw - 70px)); text-align: left; }
+    #tip.gone { transform: translateY(8px); }
+    #coach::before { left: 12px; top: 13px; }
+    #title .card { padding: 16px 20px 14px; } #title h1 { font-size: 40px; } #title .rule { margin: 6px auto 8px; }
+    .slot { width: 50px; height: 50px; } .slot svg { width: 36px; height: 36px; }
+    #inv { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; flex-direction: column; padding: 8px; }
+    #tip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px); }
+  }
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="The puzzle box"></canvas>
+<div id="vig"></div><div id="grain"></div>
+<div id="lens" hidden></div>
+
+<div id="hud" hidden>
+  <button class="plaque" id="bookBtn" aria-label="Letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg><span class="t">Letters</span> <span class="n" id="bookN"></span></button>
+  <button class="plaque" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c2 3 3 4.5 3 6.5a3 3 0 0 1-6 0C9 7.5 10 6 12 3z"/><path d="M9 14h6l-1 7h-4z"/></svg><span class="t">Hint</span></button>
+  <button class="plaque" id="soundBtn" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/></svg></button>
+</div>
+<div id="coach" class="slip" hidden><span class="step" id="coachStep"></span><span id="coachText"></span></div>
+<div id="tip" class="slip gone" aria-live="polite"></div>
+<div id="inv" hidden></div>
+<button class="plaque" id="lensX" hidden>Put the loupe down</button>
+
+<div id="title" class="cover">
+  <div class="card paper">
+    <h1>Heirloom</h1>
+    <div class="rule"></div>
+    <p class="by">Your great-grandmother June left you her mother’s box. Four generations added to it, and each one hid something inside.</p>
+    <div class="row">
+      <button class="plaque" id="startBtn">Take it in your hands</button>
+      <button class="plaque" id="carryBtn" hidden>Carry on</button>
+      <button class="plaque quiet" id="overBtn" hidden>Start over</button>
+    </div>
+    <p class="small controls"><span class="t-only">Drag to turn it · pinch to look closer · tap to touch</span><span class="k-only">Drag to turn it · scroll to look closer · click to touch · <kbd>H</kbd> hint · <kbd>B</kbd> letters</span><br>Sound on, if you can.</p>
+  </div>
+</div>
+
+<div id="letter" class="cover" hidden><div class="card"><div class="letter" id="letterBody"></div></div></div>
+<div id="book" class="cover" hidden>
+  <div class="card paper">
+    <h2>Letters</h2><div class="rule"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="row"><button class="plaque" id="bookClose">Back to the box</button></div>
+  </div>
+</div>
+<div id="hint" class="cover" hidden>
+  <div class="card paper">
+    <h2>A Hint</h2><div class="rule"></div>
+    <p class="say" id="hintSay"></p>
+    <div class="lv" id="hintLv"></div>
+    <p class="small" id="hintMore"></p>
+    <div class="row"><button class="plaque" id="hintClose">Back to the box</button></div>
+  </div>
+</div>
+<div id="end" class="cover" hidden>
+  <div class="card paper">
+    <h2>The Box Is Yours</h2><div class="rule"></div>
+    <p class="stat" id="endStat"></p>
+    <p style="margin:8px 0 0">Four of them hid something here. There’s room for one more.</p>
+    <textarea id="yours" maxlength="400" placeholder="Write your own line for whoever opens it next…"></textarea>
+    <div class="row">
+      <button class="plaque" id="keepBtn">Put it in the box</button>
+      <button class="plaque quiet" id="againBtn">Start over</button>
+    </div>
+  </div>
+</div>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

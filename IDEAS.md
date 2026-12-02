@@ -50,7 +50,7 @@ Each idea borrows the core of a game you like and adds one twist. The twist is s
 - [x] 42. Come Bye — [`comebye/`](comebye/)
 - [x] 43. Floppy — [`floppy/`](floppy/)
 - [x] 44. Conga — [`conga/`](conga/)
-- [ ] 45. Heirloom
+- [x] 45. Heirloom — [`heirloom/`](heirloom/)
 - [x] 46. Panto Horse — [`pantohorse/`](pantohorse/)
 - [x] 47. Plonk — [`plonk/`](plonk/)
 - [x] 48. Jolly Cooperator — [`jolly/`](jolly/)
@@ -454,7 +454,7 @@ Snake meets Super Auto Pets. You steer the head of a dancing conga line around a
 
 Each round is a short arena with enemy lines, recruits to pick up and coins. Between rounds, a shop lets you buy, swap and combine animals and rearrange the order. Five rounds and a boss line that's an entire carnival parade. Style: bright, flat and festive, with confetti, maracas on every beat and a Latin dance soundtrack that speeds up as your line gets longer. Swipe or drag to steer on phones; keys on desktop.
 
-## 45. Heirloom
+## 45. Heirloom ✅
 *Borrows: The Room · Twist: the puzzle box was added to by four generations, and holds their secrets*
 
 A tactile three.js puzzle box in the manner of The Room. An old wooden box inherited from a great-grandmother sits on a table under a lamp, and you turn it in your hands, slide panels, press inlays, wind a key and look through a lens, where every mechanism opens onto another. The twist is that each generation of the family that owned it added to it, so each layer comes from a different decade in a different maker's style (Victorian brass and wood, 1940s Bakelite, a 1970s cassette, a 2000s flip phone wedged in a compartment), and each holds part of a family story the box was built to keep.
