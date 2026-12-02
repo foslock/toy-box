@@ -328,7 +328,8 @@ function openLetter(id, after, fromBook) {
   const el = $('letterBody'); el.className = 'letter ' + era;
   const btn = era === 'e2004' ? 'BACK' : fromBook ? 'Back to the letters' : 'Fold it away';
   el.innerHTML = html + `<div class="fold"><button class="plaque" id="foldBtn">${btn}</button></div>`;
-  $('letter').hidden = false; $('letter').scrollTop = 0;
+  // one card serves every letter: start each at its head (Edith's carries the clock's time)
+  $('letter').hidden = false; $('letter').scrollTop = 0; $('letter').querySelector('.card').scrollTop = 0;
   afterLetter = { id, after, fromBook };
   if (!fromBook) sound.musicBox([783.99, 1046.5, 1318.5, 1568], 0.14, 0.1);
   if (after) tipQueue.push(after);
@@ -401,6 +402,8 @@ function start() {
   sound.start(); started = true; closeCover('title'); $('hud').hidden = false;
   want.yaw = 0.55; want.pitch = 0.46; want.dist = fit * 0.9; want.target.copy(HOME);
   refreshInv(true); updBook(); store();
+  // left before folding the heart's letter away: the ending is still owed
+  if (S.heart && !save.ended) setTimeout(openEnd, 900);
 }
 $('startBtn').addEventListener('click', start);
 $('carryBtn').addEventListener('click', start);

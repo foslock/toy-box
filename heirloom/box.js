@@ -299,7 +299,7 @@ export function buildBox(G) {
     // fingers go *in* the holes: an invisible lid over the wheel catches them
     const catcher = new THREE.Mesh(new THREE.CylinderGeometry(0.128, 0.128, 0.002, 40), new THREE.MeshBasicMaterial({ visible: false })); catcher.position.y = 0.013; wheel.add(catcher);
   }
-  let dialD = 0, dialReturning = false, dialBuf = '', dialLast = 0;
+  let dialD = 0, dialReturning = false, dialBuf = '', dialN = 0, dialLast = 0;
   const setDial = (d) => { dialD = d; wheel.rotation.y = -d; };
   part({ id: 'dial', meshes: [wheel], kind: 'drag', cursor: 'grab',
     enabled: () => S.lid && !S.rang && !dialReturning && !S.trayGone,
@@ -330,11 +330,14 @@ export function buildBox(G) {
         dialReturning = false;
         if (!reached) return;
         const digit = String(g.k % 10), now = performance.now();
-        if (now - dialLast > 6000) dialBuf = '';
-        dialLast = now; dialBuf += digit;
+        if (now - dialLast > 6000) { dialBuf = ''; dialN = 0; }
+        dialLast = now; dialBuf += digit; dialN++;
         G.dialed?.(dialBuf);
-        if (!CODE.startsWith(dialBuf)) { if (dialBuf.length >= CODE.length) { sound.engaged(); dialBuf = ''; G.tip('Engaged. Wrong number.'); } return; }
-        if (dialBuf === CODE) { dialBuf = ''; sound.ringing(); setTimeout(() => solveTray(), 1400); }
+        if (dialBuf.endsWith(CODE)) { dialBuf = ''; dialN = 0; sound.ringing(); setTimeout(() => solveTray(), 1400); return; }
+        // a stray digit shouldn't knock the next try out of step: keep whatever tail could still start the number
+        while (dialBuf && !CODE.startsWith(dialBuf)) dialBuf = dialBuf.slice(1);
+        if (dialBuf) dialN = dialBuf.length;
+        else if (dialN >= CODE.length) { dialN = 0; sound.engaged(); G.tip('Engaged. Wrong number.'); }
       });
     },
   });
