@@ -65,7 +65,8 @@ function placeHorn() {
   }
   const x = view.ox + 455 * view.s, y = view.oy + (g.H - 30) * view.s;
   h.style.left = Math.min(view.vw - 72, x - 32) + 'px';
-  h.style.top = Math.min(view.vh - 76, y - 32) + 'px';
+  // stay on the print, so the lesson's note below it never covers the button
+  h.style.top = Math.min(view.vh - 76, view.oy + view.ph - 68, y - 32) + 'px';
 }
 function placeCoach() {
   const c = $('coach');
@@ -216,7 +217,7 @@ function pause() {
      { label: 'Chart', cls: 'alt', fn: showTitle },
      { label: sb(), cls: 'alt', fn: () => { snd.toggle(); [...$('card').querySelectorAll('.btn')].pop().textContent = sb(); } }]);
 }
-function resume() { hideCard(); mode = pausedFrom || 'play'; }
+function resume() { hideCard(); mode = pausedFrom || 'play'; if (document.activeElement?.id === 'pauseBtn') document.activeElement.blur(); }
 
 function endNight(won) {
   mode = 'end';
@@ -260,8 +261,8 @@ const BOAT = (lost) => `<svg viewBox="0 0 22 16"><path d="M2 9h18l-3 5H5z" fill=
 let hudKey = '';
 function updateHud() {
   if (!g) return;
-  const name = mode === 'lesson' || (pausedFrom === 'lesson' && mode === 'pause') ? 'Lesson' : `Night ${ROMAN[nightIx]}`;
-  const sub = mode === 'lesson' || (pausedFrom === 'lesson' && mode === 'pause') ? 'on the Point' : G.NIGHTS[nightIx].sub;
+  const name = g.scripted ? 'Lesson' : `Night ${ROMAN[nightIx]}`;
+  const sub = g.scripted ? 'on the Point' : G.NIGHTS[nightIx].sub;
   const key = `${name}|${g.wrecks}|${g.home}|${sub}`;
   if (key !== hudKey) {
     hudKey = key;

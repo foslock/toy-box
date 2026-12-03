@@ -102,7 +102,9 @@ export function makeMap(H, seed, def, fixed) {
       }
     }
     let guard = 0;
-    while (map.rocks.length < def.rocks && guard++ < 400) {
+    // a short sea (a wide screen) gets fewer rocks, so it is no more crowded than a tall one
+    const want = Math.round(def.rocks * clamp((H - 220) / 580, .75, 1));
+    while (map.rocks.length < want && guard++ < 400) {
       const r = 13 + rng() * 22, x = 22 + rng() * (W - 44), y = 60 + rng() * (H - 220);
       if (ok(x, y, r, 42)) {
         map.rocks.push(rockShape(x, y, r, rng));
@@ -414,7 +416,9 @@ function stepShip(g, s, dt, stop) {
     s.wob += dt * (.6 + g.rng() * .4);
     s.hdg = wrap(s.hdg + Math.sin(s.wob * 1.3) * g.def.wander * dt * 2);
     // a boat in the dark that finds itself leaving the chart comes about
-    const out = (s.x < 14 && Math.cos(s.hdg) < 0) || (s.x > W - 14 && Math.cos(s.hdg) > 0) || (s.y < 14 && Math.sin(s.hdg) < 0 && s.age > 4);
+    // (judged by where the boat is really going, so a gale on the beam counts too)
+    const dx = Math.cos(s.hdg) * spd + g.cur.x * stop;
+    const out = (s.x < 14 && dx < 0) || (s.x > W - 14 && dx > 0) || (s.y < 14 && Math.sin(s.hdg) < 0 && s.age > 4);
     if (out) {
       const dh = wrap(Math.atan2(g.H * .45 - s.y, W / 2 - s.x) - s.hdg);
       s.hdg = wrap(s.hdg + clamp(dh, -T.turn * .7 * dt, T.turn * .7 * dt));
@@ -422,6 +426,9 @@ function stepShip(g, s, dt, stop) {
     vx = Math.cos(s.hdg) * spd + g.cur.x * stop; vy = Math.sin(s.hdg) * spd + g.cur.y * stop;
   }
   s.x += vx * dt; s.y += vy * dt;
+  // once in on the chart a boat stays on it: nothing strikes out of sight past the edge
+  if (s.x > 6 && s.x < W - 6) s.inside = true;
+  if (s.inside) s.x = clamp(s.x, 6, W - 6);
   s.vx = vx; s.vy = vy;
   if (s.guided > 0) {
     // a lit boat fends off: it never strikes
