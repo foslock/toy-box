@@ -67,6 +67,7 @@ Each idea borrows the core of a game you like and adds one twist. The twist is s
 - [x] 59. Reef — [`reef/`](reef/)
 - [x] 60. Documentary — [`upriver/`](upriver/)
 - [x] 61. Midnight Golf — [`midnightgolf/`](midnightgolf/)
+- [x] 62. Beacon — [`beacon/`](beacon/)
 
 ---
 
@@ -604,6 +605,15 @@ Five or six routes through different habitats (a misty forest, a reed marsh, a w
 A mini golf game played through a house at midnight while the family sleeps. Each hole runs through a different room (down the hall carpet, across the kitchen tiles, through the cat flap, along the banister, past someone asleep on the sofa, around the dog's bowl) and ends in a mug, a slipper or a plughole. Every shot makes noise depending on how hard you hit and what the ball bounces off, and a noise meter fills in each room. Let it get too loud and someone wakes up, and the round is over. A soft putt on carpet is silent; a hard drive off the fridge is not.
 
 Eighteen holes through one house, with par for strokes and a bonus for quiet holes, plus a dog and a cat who wander around and get in the way. The only light is moonlight and night-lights, so you can't always see where the ball went. Style: a cosy, dark-blue three.js house in soft, toy-like shapes with a three-quarter overhead camera. Drag back from the ball to aim and set power, the same on phone and desktop.
+
+## 62. Beacon ✅
+*Borrows: Missile Command, plate spinning · Twist: you have no guns, only a lighthouse lamp, and a boat can only see the rocks while your light is on it*
+
+**Built 2026-12-03 as [`beacon/`](beacon/).** Added by the overnight run once 1–61 were all built. Five nights (calm, the herring fleet, sea fog, a westerly gale, the mail steamer) plus a five-step lesson, drawn as a two-state woodblock print of a harbour chart: the night block everywhere, the day block wherever the lamp falls. The lamp must rest on a boat for a third of a second before its skipper sees the way, so a plain sweeping lighthouse wrecks everything. A foghorn stops every boat for three seconds on a nine-second recharge.
+
+You keep the lighthouse on a rocky point while boats come home in the dark. You can't shoot anything; you can only turn the lamp. A boat in your beam can see the way and steers round the rocks into harbour, showing its course as a line of gold dots. A boat left in the dark holds its course, drifts with the wind, and a red cross marks where it will strike. Lit boats never wreck. Three wrecks in a night and the harbourmaster shuts the port.
+
+The tension is triage: boats arrive from every side, the lamp swings at a fixed speed, and the narrow beam can only hold one bearing at a time. Each night adds one thing: fishing boats in bunches, fog banks your light can't reach into from far off, a gale pushing dark boats sideways, a slow mail steamer worth a lot. Style: an ukiyo-e style woodblock map, flat colour with keylines and wood grain, with a vermilion seal for the score. Drag to point the lamp on phones, point with the mouse or use arrow keys on desktop.
 
 ---
 

@@ -1,0 +1,10 @@
+{
+  "title": "Beacon",
+  "blurb": "Keep a lighthouse for five nights with no guns, only the lamp: boats can see the rocks only while your beam is on them.",
+  "added": "2026-12-03",
+  "category": "games",
+  "tags": ["woodblock", "lighthouse", "arcade", "boats", "game"],
+  "tape": "red",
+  "capture": { "width": 1200, "height": 900, "wait": 3000, "query": "?demo" },
+  "share": { "y": 45 }
+}

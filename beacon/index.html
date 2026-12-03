@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Beacon</title>
+<meta name="description" content="Keep the lamp on the Point for five nights. Boats can only see the rocks while your light is on them.">
+<meta name="theme-color" content="#e8dcc0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Antique&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ece1c6; --paper2: #e2d4b3; --ink: #221d18; --ink2: #4a3f33; --verm: #c4432b; --indigo: #1f3a5c; --gold: #d9a93f;
+    --head: 'Zen Antique', 'Shippori Mincho', Georgia, serif; --body: 'Shippori Mincho', Georgia, serif;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--grain), var(--paper); color: var(--ink); font: 500 16px/1.45 var(--body); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 400; margin: 0; letter-spacing: .01em; }
+  b { font-weight: 700; color: var(--verm); }
+
+  /* ---- top bar: the Home button owns the first 60px */
+  #hud { position: fixed; top: 0; left: 60px; right: 0; height: 54px; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 4px; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  #night { font: 18px/1 var(--head); white-space: nowrap; }
+  #night small { font: 500 13px/1 var(--body); color: var(--ink2); margin-left: 6px; }
+  #clock { position: relative; flex: 1 1 auto; min-width: 50px; margin: 0 8px; max-width: 220px; height: 14px; }
+  #clock::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--ink); opacity: .55; }
+  #moon { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #f4ecd4; box-shadow: inset -4px 0 0 var(--ink2), 0 0 0 1.5px var(--ink); }
+  #clock .sun { position: absolute; right: -6px; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--verm); }
+  #tally { display: flex; align-items: center; gap: 10px; font: 700 16px/1 var(--body); white-space: nowrap; }
+  #wrecks { display: flex; gap: 3px; }
+  #wrecks svg { width: 22px; height: 16px; }
+  #home { font-variant-numeric: lining-nums tabular-nums; }
+  #home span { font: 500 13px/1 var(--body); color: var(--ink2); margin-left: 3px; }
+  .ibtn { min-width: 44px; height: 40px; padding: 0 10px; border: 1.5px solid var(--ink); background: var(--paper); font: 15px/1 var(--head); border-radius: 2px; }
+  .ibtn:active { transform: translateY(1px); }
+
+  /* ---- foghorn */
+  #horn { position: fixed; z-index: 6; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--verm); color: #f6ecd2; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 var(--ink); touch-action: none; }
+  #horn::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(var(--ink) var(--cd, 0%), transparent 0); -webkit-mask: radial-gradient(circle, transparent 36px, #000 37px); mask: radial-gradient(circle, transparent 36px, #000 37px); }
+  #horn.cool { background: #9c7a62; }
+  #horn svg { width: 36px; height: 36px; }
+  #horn small { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font: 700 11px/1 var(--body); color: var(--ink); white-space: nowrap; letter-spacing: .06em; }
+  #horn:active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--ink); }
+
+  /* ---- coach note for the lesson */
+  #coach { position: fixed; z-index: 7; width: min(400px, calc(100vw - 24px)); padding: 12px 14px 12px 16px; pointer-events: none;
+    background: var(--grain), rgba(240,230,205,.95); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(34,29,24,.85); font-size: 15px; }
+  #coach .k { display: block; font: 13px/1 var(--head); color: var(--verm); margin-bottom: 5px; letter-spacing: .04em; }
+  #coach.pop { animation: pop .35s ease-out; }
+  @keyframes pop { from { transform: translateY(6px); opacity: .2; } to { transform: none; opacity: 1; } }
+
+  /* ---- toasts on the print */
+  #toast { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); padding: 6px 14px; background: var(--ink); color: var(--paper);
+    font: 16px/1.2 var(--head); pointer-events: none; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  #toast.on { opacity: 1; }
+
+  /* ---- cards: printed sheets laid over the block */
+  #veil { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 64px 12px 12px; background: rgba(20,24,34,.28); overflow: auto; touch-action: pan-y; }
+  .card { position: relative; width: min(460px, 100%); padding: 24px 24px 20px; background: var(--grain), linear-gradient(180deg, #f3ead3, var(--paper2));
+    border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; box-shadow: 10px 12px 0 rgba(34,29,24,.55); margin: 8px; }
+  .card h1 { font-size: 54px; line-height: 1; margin-bottom: 6px; }
+  .card h2 { font-size: 30px; line-height: 1.1; margin-bottom: 4px; }
+  .card .sub { font: 16px/1.2 var(--head); color: var(--verm); margin-bottom: 12px; letter-spacing: .02em; }
+  .card p { margin: 0 0 12px; }
+  .card .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn { font: 18px/1 var(--head); color: var(--paper); background: var(--ink); padding: 12px 18px 11px; min-height: 46px; border-radius: 1px; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.red { background: var(--verm); box-shadow: 0 0 0 1.5px var(--ink); }
+  .btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, .ibtn:focus-visible, .nightbtn:focus-visible, #horn:focus-visible { outline: 2px dashed var(--verm); outline-offset: 3px; }
+  .seal { position: absolute; right: 18px; top: 18px; width: 46px; height: 46px; background: var(--verm); color: #f6ecd2; display: grid; place-items: center; transform: rotate(4deg); border-radius: 3px; box-shadow: inset 0 0 0 3px var(--verm), inset 0 0 0 4.5px #f6ecd2; }
+  .seal svg { width: 30px; height: 30px; }
+  .nights { display: grid; gap: 6px; margin-top: 14px; }
+  .nightbtn { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 1.5px solid var(--ink); background: rgba(255,250,235,.45); min-height: 48px; }
+  .nightbtn .n { font: 22px/1 var(--head); text-align: center; }
+  .nightbtn .t { font: 16px/1.1 var(--head); }
+  .nightbtn .t small { display: block; font: 500 13px/1.2 var(--body); color: var(--ink2); margin-top: 2px; }
+  .nightbtn[disabled] { opacity: .38; cursor: default; }
+  .stamps { display: flex; gap: 3px; }
+  .stamp { width: 16px; height: 16px; border: 1.5px solid var(--verm); border-radius: 2px; }
+  .stamp.on { background: var(--verm); }
+  .big.stamps { gap: 8px; margin: 10px 0 4px; }
+  .big .stamp { width: 34px; height: 34px; border-width: 2px; }
+  .big .stamp.on { animation: stamp .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .big .stamp.on:nth-child(2) { animation-delay: .25s; } .big .stamp.on:nth-child(3) { animation-delay: .5s; }
+  @keyframes stamp { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } to { transform: rotate(3deg); opacity: 1; } }
+  .stats { display: grid; grid-template-columns: auto auto; gap: 2px 18px; width: max-content; font-size: 16px; margin: 6px 0 4px; }
+  .stats b { color: var(--ink); font-variant-numeric: lining-nums; }
+  .keys { font-size: 13px; color: var(--ink2); margin-top: 10px; }
+  .link { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; color: var(--ink2); padding: 6px 2px; }
+
+  @media (max-width: 520px) {
+    #night small, #home span { display: none; }
+    #hud { gap: 8px; }
+    .card { padding: 20px 18px 16px; }
+    .card h1 { font-size: 46px; }
+    .card h2 { font-size: 26px; }
+  }
+  @media (max-height: 520px) {
+    #veil { padding-top: 56px; place-items: start center; }
+    .card { padding: 14px 18px; }
+    .card h1 { font-size: 38px; }
+    .nights { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <div id="night"></div>
+  <div id="clock" title="Dawn"><div id="moon"></div><div class="sun"></div></div>
+  <div id="tally"><div id="wrecks" title="Wrecks: three and the port shuts"></div><div id="home"></div></div>
+  <button class="ibtn" id="pauseBtn" aria-label="Pause">II</button>
+</div>
+
+<button id="horn" hidden aria-label="Sound the foghorn">
+  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 16h6l12-7v22l-12-7H7z" fill="currentColor" fill-opacity=".25"/><path d="M29 14c2 2 3 4 3 6s-1 4-3 6M32 10c3 3 5 6 5 10s-2 7-5 10"/>
+  </svg>
+</button>
+
+<div id="coach" hidden></div>
+<div id="toast"></div>
+<div id="veil" hidden><div class="card" id="card"></div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
