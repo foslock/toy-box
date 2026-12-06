@@ -1,0 +1,10 @@
+{
+  "title": "Leadlight",
+  "blurb": "Mend twenty stained-glass windows by steering light: turn mirrors, slide coloured glass, and let beams add up to the colour each roundel wants.",
+  "added": "2026-12-06",
+  "category": "games",
+  "tags": ["stained glass", "puzzle", "light", "mirrors", "game"],
+  "tape": "purple",
+  "capture": { "width": 1200, "height": 900, "wait": 2500, "query": "?demo" },
+  "share": { "y": 4 }
+}

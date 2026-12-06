@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Leadlight</title>
+<meta name="description" content="Mend twenty stained-glass windows by steering light: turn mirrors, slide coloured glass, and let beams add up.">
+<meta name="theme-color" content="#0b0a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b0a14; --night2: #161428; --cream: #f1e6c8; --dim: #b9ab88; --gold: #d8b25e; --gold2: #8a6a2a; --lead: #0c0a10; --ruby: #e5384f;
+    --head: 'Pirata One', 'IM Fell English', Georgia, serif; --body: 'IM Fell English', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--night); color: var(--cream); font: 400 17px/1.4 var(--body); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  b { font-weight: 400; color: var(--gold); }
+  i { color: #fff; }
+
+  /* ---- the bar. Home owns the first 60px */
+  #hud { position: fixed; top: 0; left: 60px; right: 0; height: 56px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 2px; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  #title { font: 22px/1 var(--head); letter-spacing: .02em; white-space: nowrap; margin-right: auto; color: var(--cream); text-shadow: 0 1px 0 #000; }
+  #title small { display: block; font: italic 13px/1.1 var(--body); color: var(--dim); margin-top: 3px; letter-spacing: 0; }
+  .ibtn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: linear-gradient(145deg, #2a2744, #14122a); border: 2.5px solid var(--lead); border-radius: 5px; box-shadow: 0 0 0 1.5px var(--gold2), inset 0 0 12px rgba(255,255,255,.07); color: var(--cream); }
+  .ibtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ibtn:active { transform: translateY(1px); }
+  .ibtn.on { background: linear-gradient(145deg, #e9c25a, #9c6d17); color: #1a1208; }
+  .ibtn:focus-visible, .btn:focus-visible, .lv:focus-visible { outline: 2px dashed var(--gold); outline-offset: 3px; }
+  .ibtn small { position: absolute; right: -3px; top: -5px; min-width: 16px; padding: 1px 3px; font: 11px/14px var(--head); background: var(--ruby); color: #fff; border-radius: 8px; text-align: center; }
+
+  /* ---- the note under the window */
+  #note { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; width: min(560px, calc(100vw - 16px)); padding: 10px 16px 11px; text-align: center; pointer-events: none;
+    background: linear-gradient(180deg, rgba(34,30,48,.94), rgba(18,16,30,.94)); border: 2px solid var(--lead); box-shadow: 0 0 0 1.5px var(--gold2), 0 6px 24px rgba(0,0,0,.5); border-radius: 3px; font-size: 17px; }
+  #note .k { display: block; font: italic 15px/1 var(--body); color: var(--gold); letter-spacing: .05em; margin-bottom: 5px; }
+  #note.pop { animation: pop .4s ease-out; }
+  @keyframes pop { from { transform: translateX(-50%) translateY(8px); opacity: .1; } to { transform: translateX(-50%); opacity: 1; } }
+
+  #note.side { left: 12px; top: 66px; bottom: auto; transform: none; width: min(270px, 30vw); text-align: left; font-size: 15px; line-height: 1.35; padding: 9px 12px 10px; }
+  #note.side.pop { animation: popSide .4s ease-out; }
+  @keyframes popSide { from { transform: translateY(8px); opacity: .1; } to { transform: none; opacity: 1; } }
+
+  /* ---- cards */
+  #veil { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 60px 10px 10px; overflow: auto; touch-action: pan-y; background: radial-gradient(ellipse at 50% 30%, rgba(40,32,70,.6), rgba(7,6,14,.93) 70%); }
+  #veil.sheet { place-items: end center; background: linear-gradient(180deg, transparent 30%, rgba(7,6,14,.78)); pointer-events: none; padding-bottom: 10px; }
+  #veil.sheet > * { pointer-events: auto; }
+  .card { position: relative; width: min(520px, 100%); padding: 22px 22px 20px; text-align: center; margin: 8px auto;
+    background: linear-gradient(180deg, #1e1b34, #12101f); border: 3px solid var(--lead); box-shadow: 0 0 0 2px var(--gold2), 0 20px 60px rgba(0,0,0,.6); border-radius: 4px; }
+  .card h1 { font: 66px/.95 var(--head); margin: 0 0 4px; letter-spacing: .01em; color: var(--cream); text-shadow: 0 0 22px rgba(255,200,120,.35), 0 2px 0 #000; }
+  .card h2 { font: 40px/1 var(--head); margin: 0 0 4px; color: var(--cream); }
+  .card .sub { font: italic 18px/1.25 var(--body); color: var(--dim); margin: 0 0 14px; }
+  .card p { margin: 0 0 10px; }
+  .rule { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); margin: 10px 0 12px; font: 14px/1 var(--head); letter-spacing: .12em; }
+  .rule::before, .rule::after { content: ''; flex: 1; height: 0; border-top: 1.5px solid var(--gold2); }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .btn { font: 21px/1 var(--head); min-height: 48px; padding: 13px 22px 11px; letter-spacing: .04em; border: 2.5px solid var(--lead); border-radius: 4px; display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(145deg, #f0c964, #a87718); color: #1a1208; box-shadow: 0 0 0 1.5px var(--gold2), 0 3px 0 rgba(0,0,0,.5); }
+  .btn.alt { background: linear-gradient(145deg, #2a2744, #14122a); color: var(--cream); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 0 0 1.5px var(--gold2), 0 1px 0 rgba(0,0,0,.5); }
+  .how { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 15px; color: var(--dim); margin: 0 0 4px; }
+  .how span b { font-size: 15px; }
+
+  /* ---- the windows menu */
+  .bay { margin: 10px 0 0; text-align: left; }
+  .bay h3 { font: 19px/1 var(--head); color: var(--gold); letter-spacing: .04em; margin: 0 0 6px 2px; }
+  .lvs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .lv { position: relative; aspect-ratio: 1; display: grid; place-items: center; font: 22px/1 var(--body); letter-spacing: .02em; color: var(--dim); border: 2.5px solid var(--lead); border-radius: 3px; background: linear-gradient(145deg, #25223c, #14122a); box-shadow: 0 0 0 1.5px #3a3552; padding-top: 2px; }
+  .lv.done { color: #1a1208; box-shadow: 0 0 0 1.5px var(--gold2), 0 0 14px var(--glow, #ffd23f66); background: linear-gradient(145deg, var(--a, #f6c431), var(--b, #a9700a)); }
+  .lv.clean::after { content: ''; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; background: #fff7d8; transform: rotate(45deg); box-shadow: 0 0 0 1.5px var(--lead); }
+  .lv.next { color: var(--cream); box-shadow: 0 0 0 1.5px var(--gold); animation: nextpulse 1.8s ease-in-out infinite; }
+  @keyframes nextpulse { 50% { box-shadow: 0 0 0 1.5px var(--gold), 0 0 16px rgba(216,178,94,.6); } }
+  .lv:active { transform: translateY(1px); }
+  .foot { margin-top: 14px; font-size: 14px; color: var(--dim); font-style: italic; }
+  #toast { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); padding: 7px 16px; background: rgba(12,10,16,.92); color: var(--cream); border: 1.5px solid var(--gold2); border-radius: 3px; font: 17px/1.2 var(--head); letter-spacing: .04em; pointer-events: none; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  #toast.on { opacity: 1; }
+  @media (max-width: 480px) { .card h1 { font-size: 56px; } .card { padding: 18px 14px 16px; } #title { font-size: 19px; } #title small { font-size: 12px; } #hud { gap: 6px; } .ibtn { width: 42px; height: 42px; } }
+  @media (max-height: 560px) { #note { font-size: 15px; padding: 7px 12px; } #veil { padding-top: 8px; } .card h1 { font-size: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .lv.next { animation: none; } #note.pop { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden>
+  <div id="title">Leadlight<small id="sub"></small></div>
+  <button class="ibtn" id="bHint" title="Show me (H)" aria-label="Hint: show where a piece belongs"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><small id="hintN" hidden></small></button>
+  <button class="ibtn" id="bReset" title="Start again (R)" aria-label="Start this window again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+  <button class="ibtn" id="bSound" title="Sound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg></button>
+  <button class="ibtn" id="bMenu" title="Windows (Esc)" aria-label="All windows"><svg viewBox="0 0 24 24"><path d="M5 20V9a7 7 0 0 1 14 0v11zM12 2v18M5 12h14"/></svg></button>
+</div>
+<div id="note" hidden></div>
+<div id="toast"></div>
+<div id="veil" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

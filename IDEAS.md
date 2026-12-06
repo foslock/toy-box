@@ -615,6 +615,13 @@ You keep the lighthouse on a rocky point while boats come home in the dark. You 
 
 The tension is triage: boats arrive from every side, the lamp swings at a fixed speed, and the narrow beam can only hold one bearing at a time. Each night adds one thing: fishing boats in bunches, fog banks your light can't reach into from far off, a gale pushing dark boats sideways, a slow mail steamer worth a lot. Style: an ukiyo-e style woodblock map, flat colour with keylines and wood grain, with a vermilion seal for the score. Drag to point the lamp on phones, point with the mouse or use arrow keys on desktop.
 
+## 63. Leadlight ✅
+*Borrows: Lightbulb/laser-mirror puzzles, Monument Valley's calm · Twist: the light is additive and the glass is loose, so you mend a window by building the colour each roundel wants*
+
+**Built 2026-12-06 as [`leadlight/`](leadlight/).** Added by the overnight run. Twenty windows: a hand-made five-window lesson (turn a mirror, drag one, ruby glass, red + green = amber, a half-silvered pane) with a pointing finger and ghost piece, then fifteen generated backwards from their own answer so every one is solvable, with a lamp button that shows the next piece to place from that same answer. Beams add as red/green/blue; mirrors, half-silvered panes and coloured filters can be turned or dragged, some are leaded in (turn only). Drawn as a night church window: lead came, rolled glass, a stone arch with a rose that fills in as roundels light. Cut: moving lamps, prisms, a daily window, move counts.
+
+A tile puzzle on a stained-glass window. Lamps on the edge shine coloured light across a grid of dark glass; roundels want one exact colour. You have loose mirrors, half-silvered panes and red, green and blue filters, and you tap to turn and drag to place them until every roundel glows.
+
 ---
 
 ## House rules (paste after each idea)
