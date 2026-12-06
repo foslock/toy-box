@@ -130,7 +130,7 @@ $('veil').addEventListener('click', (e) => {
   if (b.dataset.go !== undefined) { loadLevel(+b.dataset.go); snd.bell(660, .08); }
   else if (b.hasAttribute('data-menu')) showMenu();
 });
-$('bMenu').onclick = () => { snd.init(); if (!$('veil').hidden && !sheetShown) { $('veil').hidden = true; } else showMenu(); };
+$('bMenu').onclick = () => { snd.init(); if (!$('veil').hidden && !sheetShown) { if (won) showSheet(); else $('veil').hidden = true; } else showMenu(); };
 $('bReset').onclick = () => { snd.init(); if (won) return; loadLevel(idx); toast('Back to the start'); };
 $('bSound').onclick = () => { snd.init(); const on = snd.toggle(); $('bSound').classList.toggle('on', !on); toast(on ? 'Sound on' : 'Sound off'); };
 $('bHint').onclick = askHint;
