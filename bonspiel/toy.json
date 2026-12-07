@@ -1,0 +1,10 @@
+{
+  "title": "Bonspiel",
+  "blurb": "Curling on a frozen Dutch canal, painted in Delft blue: set the ring, pick a curl, then hold to sweep your stone home past three village rivals.",
+  "added": "2026-12-07",
+  "category": "games",
+  "tags": ["curling", "delft", "tiles", "sport", "winter", "game"],
+  "tape": "blue",
+  "capture": { "width": 1200, "height": 900, "wait": 2200, "query": "?demo" },
+  "share": { "y": 50 }
+}

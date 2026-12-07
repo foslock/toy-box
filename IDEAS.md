@@ -622,6 +622,15 @@ The tension is triage: boats arrive from every side, the lamp swings at a fixed 
 
 A tile puzzle on a stained-glass window. Lamps on the edge shine coloured light across a grid of dark glass; roundels want one exact colour. You have loose mirrors, half-silvered panes and red, green and blue filters, and you tap to turn and drag to place them until every roundel glows.
 
+## 64. Bonspiel ✅
+*Borrows: curling, Avercamp's winter landscapes · Twist: you throw once and then you're the brooms, and the whole sheet is a Delft tile picture set into a wall of single tiles*
+
+**Built 2026-12-07 as [`bonspiel/`](bonspiel/).** Added by the overnight run. A five-step lesson from Old Wim (the draw, sweeping, the curl round a guard, a takeout, counting), then a ladder of three village rivals: Klaas the Miller (three ends, only draws), Dominee Hendrik (guards and takeouts, snow on the ice) and Widow Brouwer (tight hands). Four stones each an end. You drag a dashed ring to where the stone should rest (or choose Hit and drag the line onto a stone), pick a curl, and throw; every release wobbles a little, so you hold anywhere to sweep, which carries the stone further and curls it less. Snow patches between ends slow stones until swept clear. Scores are kept in Roman numerals on a tile scoreboard. Cut: free-guard-zone rule, eight-stone ends, two-player hot seat, sweeping the other side's stone past the tee.
+
+Curling on a frozen canal. Each end both sides slide four granite stones up the ice toward the rings; when they're all thrown, whoever has the stone nearest the button scores one for every stone nearer than the other side's best. The throw is only half of it: a stone thrown a touch light can be swept home, one thrown heavy can't be saved, and your sweepers are the only control you have once it leaves the hand.
+
+Style: Delft blue on tin glaze. Cobalt brushwork with pooled edges, manganese for the rival's stones and the four-foot ring, crazing in the glaze, grout lines over everything, and the sheet painted as a tile tableau framed in a wall of windmill, skater and tulip tiles. Drag on the ice to aim on phones, arrows and Space on desktop.
+
 ---
 
 ## House rules (paste after each idea)

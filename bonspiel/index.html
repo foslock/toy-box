@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Bonspiel</title>
+<meta name="description" content="Curling on a frozen canal, painted on Delft tiles. Throw the stone, then sweep it home.">
+<meta name="theme-color" content="#f4f0e4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --glaze: #f4f0e4; --glaze2: #e8e1cf; --cobalt: #1b3683; --mid: #3a5cab; --pale: rgba(52,88,170,.14); --mang: #5e3551;
+    --sc: 'IM Fell English SC', 'IM Fell English', Georgia, serif; --body: 'IM Fell English', Georgia, serif;
+    --corner: radial-gradient(circle at 0 0, var(--cobalt) 4px, transparent 4.5px), radial-gradient(circle at 100% 0, var(--cobalt) 4px, transparent 4.5px), radial-gradient(circle at 0 100%, var(--cobalt) 4px, transparent 4.5px), radial-gradient(circle at 100% 100%, var(--cobalt) 4px, transparent 4.5px);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--glaze); color: var(--cobalt); font: 400 17px/1.35 var(--body); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  /* a tile: glaze, a cobalt keyline, a fine inner line, dots in the corners */
+  .tile { background: var(--corner), linear-gradient(160deg, #fbf8ef, var(--glaze) 55%, var(--glaze2)); border: 2px solid var(--cobalt);
+    box-shadow: inset 0 0 0 3px var(--glaze), inset 0 0 0 4px rgba(27,54,131,.55), 0 2px 0 rgba(27,54,131,.25); border-radius: 3px; }
+  .tile.on { background: var(--corner), linear-gradient(160deg, #2c4a9b, var(--cobalt)); color: var(--glaze); box-shadow: inset 0 0 0 3px var(--cobalt), inset 0 0 0 4px rgba(244,240,228,.6), 0 2px 0 rgba(27,54,131,.25); }
+  button.tile:active { transform: translateY(1px); }
+  button:focus-visible { outline: 2px dashed var(--mid); outline-offset: 3px; }
+  button:disabled { cursor: default; color: rgba(27,54,131,.32); }
+  button.tile.on:disabled { color: rgba(244,240,228,.75); }
+
+  /* ---- the top bar. Home owns the first 60px */
+  #hud { position: fixed; top: 0; left: 60px; right: 0; height: 56px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 0; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  #title { font: 25px/1 var(--sc); white-space: nowrap; margin-right: auto; color: var(--cobalt); text-shadow: 0 1px 0 var(--glaze), 0 0 6px var(--glaze); min-width: 0; }
+  #title small { display: block; font: italic 14px/1.1 var(--body); color: var(--mid); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  #board { display: grid; grid-template-columns: auto auto auto; align-items: center; column-gap: 6px; padding: 4px 9px 3px; font: 15px/1.15 var(--sc); }
+  #board .who { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  #board .n { font: 17px/1.1 var(--sc); min-width: 22px; text-align: right; letter-spacing: .02em; }
+  #board .left { display: flex; gap: 2px; }
+  #board .left i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; display: block; }
+  #board .left i.u { opacity: .22; }
+  #board .r1 { color: var(--mang); }
+  #board .endno { grid-column: 1 / -1; text-align: center; font: italic 12px/1 var(--body); color: var(--mid); border-top: 1px solid rgba(27,54,131,.3); padding-top: 2px; margin-top: 1px; }
+  .ibtn { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+  .ibtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- the controls */
+  #ctrl { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(560px, 100vw); z-index: 5; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+  #ctrl.side { left: auto; right: 0; top: 56px; bottom: 0; transform: none; width: 220px; align-content: center; padding: 6px 8px 8px; }
+  #weights { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 50px; }
+  #weights button { font: 15px/1 var(--sc); border-radius: 0; margin-left: -2px; padding: 0 2px; display: grid; place-items: center; }
+  #weights button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+  #weights button:last-child { border-radius: 0 3px 3px 0; }
+  #weights .lbl { position: absolute; left: 0; right: 0; top: -15px; text-align: center; font: italic 12px/1 var(--body); color: var(--mid); pointer-events: none; }
+  #wmark { position: absolute; bottom: -3px; width: 4px; height: 12px; margin-left: -2px; background: var(--mang); border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 1.5px var(--glaze); }
+  #ctrl.side #weights { grid-template-columns: 1fr; grid-template-rows: repeat(5, 1fr); height: 190px; }
+  #ctrl.side #weights button { margin: -2px 0 0 0; border-radius: 0; }
+  #ctrl.side #weights button:first-child { margin-top: 0; border-radius: 3px 3px 0 0; }
+  #ctrl.side #weights button:last-child { border-radius: 0 0 3px 3px; }
+  #ctrl.side #wmark { left: auto !important; right: -4px; bottom: auto; width: 12px; height: 4px; margin: -2px 0 0 0; }
+  #ctrl.side #weights .lbl { top: -16px; }
+  #row { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; height: 60px; }
+  #ctrl.side #row { height: 54px; grid-template-columns: 1fr 1fr; }
+  #ctrl.side #throw, #ctrl.side #sweep, #ctrl.side #hurry { grid-column: 1 / -1; grid-row: 2; }
+  #row button { display: flex; align-items: center; justify-content: center; gap: 6px; font: 17px/1 var(--sc); }
+  #row svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #throw, #sweep, #hurry { font: 22px/1 var(--sc) !important; letter-spacing: .04em; }
+  #sweep.on { animation: scrub .18s infinite alternate; }
+  @keyframes scrub { to { transform: translateX(2px); } }
+  .pulse { animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: inset 0 0 0 3px var(--glaze), inset 0 0 0 4px rgba(27,54,131,.55), 0 0 0 5px rgba(58,92,171,.35); } }
+  #row .wide { grid-column: 1 / -1; }
+
+  /* ---- the note: what Old Wim says */
+  #note { position: fixed; left: 50%; transform: translateX(-50%); top: 62px; z-index: 4; width: min(470px, calc(100vw - 16px)); padding: 7px 14px 8px; text-align: center; font-size: 16px; line-height: 1.3; pointer-events: none; }
+  #note .k { font: 13px/1 var(--sc); color: var(--mid); letter-spacing: .06em; display: block; margin-bottom: 3px; }
+  #note button { pointer-events: auto; margin-top: 7px; padding: 8px 14px; font: 17px/1 var(--sc); }
+  #note.pop { animation: pop .35s ease-out; }
+  @keyframes pop { from { opacity: .1; transform: translateX(-50%) translateY(-6px); } to { opacity: 1; } }
+  #note.side { left: 8px; transform: none; width: min(280px, 32vw); text-align: left; }
+  #note.side.pop { animation: none; }
+
+  /* ---- cards */
+  #veil { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 60px 10px 10px; overflow: auto; touch-action: pan-y; background: rgba(244,240,228,.72); }
+  #veil.sheet { place-items: end center; background: linear-gradient(180deg, transparent 40%, rgba(244,240,228,.75)); pointer-events: none; }
+  #veil.sheet > * { pointer-events: auto; }
+  .card { position: relative; width: min(500px, 100%); padding: 22px 22px 20px; text-align: center; margin: 8px auto; }
+  .card.tile { box-shadow: inset 0 0 0 5px var(--glaze), inset 0 0 0 6.5px var(--cobalt), inset 0 0 0 9px var(--glaze), inset 0 0 0 10px rgba(27,54,131,.5), 0 10px 40px rgba(27,54,131,.25);
+    background: radial-gradient(circle at 0 0, var(--cobalt) 9px, transparent 9.5px), radial-gradient(circle at 100% 0, var(--cobalt) 9px, transparent 9.5px), radial-gradient(circle at 0 100%, var(--cobalt) 9px, transparent 9.5px), radial-gradient(circle at 100% 100%, var(--cobalt) 9px, transparent 9.5px), linear-gradient(160deg, #fcfaf3, var(--glaze) 55%, var(--glaze2)); }
+  .card h1 { font: 62px/.95 var(--sc); margin: 4px 0 4px; letter-spacing: .01em; }
+  .card h2 { font: 34px/1 var(--sc); margin: 2px 0 6px; }
+  .card .sub { font: italic 18px/1.25 var(--body); color: var(--mid); margin: 0 0 12px; }
+  .card p { margin: 0 0 10px; }
+  .card canvas.pic { display: block; margin: 0 auto 6px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+  .btn { padding: 11px 18px; font: 19px/1 var(--sc); min-height: 46px; }
+  .link { font: italic 16px/1 var(--body); color: var(--mid); text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+  .rule { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; font: 13px/1 var(--sc); color: var(--mid); letter-spacing: .1em; }
+  .rule::before, .rule::after { content: ''; flex: 1; height: 0; border-top: 1.5px solid var(--cobalt); border-bottom: 1px solid var(--cobalt); padding-top: 2px; opacity: .6; }
+  .how { text-align: left; margin: 4px 0 0; padding: 0; list-style: none; font-size: 16px; }
+  .how li { display: grid; grid-template-columns: 26px 1fr; gap: 6px; margin: 5px 0; }
+  .how li b { font: 17px/1.2 var(--sc); font-weight: 400; }
+  .rivals { display: grid; gap: 8px; margin: 6px 0 4px; text-align: left; }
+  .rival { display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; width: 100%; text-align: left; }
+  .rival .num { font: 30px/1 var(--sc); text-align: center; }
+  .rival .nm { font: 20px/1.05 var(--sc); }
+  .rival .say { font: italic 14px/1.25 var(--body); color: var(--mid); margin-top: 2px; }
+  .rival .st { font: 14px/1 var(--sc); color: var(--mang); white-space: nowrap; }
+  .rival:disabled .st { color: var(--mid); }
+  table.ends { border-collapse: collapse; margin: 6px auto 8px; font: 17px/1 var(--sc); }
+  table.ends td, table.ends th { border: 1.5px solid var(--cobalt); padding: 6px 8px; min-width: 30px; text-align: center; font-weight: 400; }
+  table.ends th { font: italic 13px/1 var(--body); color: var(--mid); }
+  table.ends td.who { text-align: left; }
+  table.ends .t1 { color: var(--mang); }
+  table.ends .tot { background: var(--pale); }
+  .small { font-size: 14px; color: var(--mid); font-style: italic; }
+
+  @media (max-width: 420px) {
+    #title { font-size: 21px; }
+    #title small { font-size: 12.5px; }
+    #board { padding: 3px 6px 2px; font-size: 14px; column-gap: 4px; }
+    .card { padding: 18px 14px 16px; }
+    .card h1 { font-size: 50px; }
+  }
+  @media (max-width: 370px) { #title small { display: none; } #row button { font-size: 15px; } #weights button { font-size: 13px; } }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div id="title">Bonspiel<small id="subt">on the frozen canal</small></div>
+  <div id="board" class="tile" hidden></div>
+  <button id="mute" class="tile ibtn" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <button id="menu" class="tile ibtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</div>
+
+<div id="note" class="tile" hidden></div>
+
+<div id="ctrl" hidden>
+  <div id="weights">
+    <span class="lbl">Weight</span>
+    <button class="tile" data-b="0">Guard</button>
+    <button class="tile" data-b="1">Draw</button>
+    <button class="tile" data-b="2">Back</button>
+    <button class="tile" data-b="3">Tap</button>
+    <button class="tile" data-b="4">Hit</button>
+    <i id="wmark"></i>
+  </div>
+  <div id="row">
+    <button id="curlL" class="tile" aria-label="Curl to the left"><svg viewBox="0 0 26 26"><path d="M18 22C18 12 15 6 7 5"/><path d="M11 2L7 5l3.5 3.5"/></svg>Left</button>
+    <button id="throw" class="tile">Throw</button>
+    <button id="curlR" class="tile" aria-label="Curl to the right">Right<svg viewBox="0 0 26 26"><path d="M8 22C8 12 11 6 19 5"/><path d="M15 2l4 3-3.5 3.5"/></svg></button>
+    <button id="sweep" class="tile wide" hidden>Hold to sweep</button>
+    <button id="hurry" class="tile wide" hidden>Hurry it along</button>
+  </div>
+</div>
+
+<div id="veil" hidden></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
