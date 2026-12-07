@@ -31,7 +31,7 @@ let pv = null, pvDirty = true;
 let aiPlan = null, aiBroom = null, thinkT = 0;
 let pauseT = 0, hurry = false;
 let sweepPtr = null, sweepKey = false, spaceArmed = true, sweptAny = 0;
-let dragging = null, wDrag = false;
+let dragging = null, wDrag = false, meantHit = false, cardBack = null;
 let cam = { y: 0 };
 let time = 0, lastT = 0, acc = 0;
 let marks = [];            // broom scratches and hit flecks on the ice
@@ -189,15 +189,28 @@ function setRing(x, y) {
 function setWeight(w) {
   w = clamp(w, G.W_MIN, G.W_MAX);
   if (w <= RING_MAX) { plan.ring.y = w; if (!ringMode()) plan.ring.x = clamp(plan.aim * 0.8, -1.6, 1.6); plan.w = w; solveRing(); }
-  else { if (ringMode()) plan.aim = clamp(plan.ring.x * 0.9, -1.8, 1.8); plan.w = w; pvDirty = true; }
+  else { if (ringMode()) { plan.aim = clamp(plan.ring.x * 0.9, -1.8, 1.8); plan.thru = null; } plan.w = w; reAim(); }
   controls();
 }
 
-function setAimThrough(x, y) { plan.aim = clamp(x * T / Math.max(6, y), -2.2, 2.2); pvDirty = true; }
+// takeouts: find the aim whose curling line passes through (x, y), so the line goes where the finger is
+function setAimThrough(x, y) {
+  plan.thru = { x, y };
+  let aim = clamp(x * T / Math.max(6, y), -2.2, 2.2);
+  const lone = { stones: [], snow: sheet().snow };
+  for (let i = 0; i < 3; i++) {
+    const p = G.preview(lone, { aim, w: plan.w, spin: plan.spin }).path;
+    let px = p[p.length - 1][0];
+    for (let j = 1; j < p.length; j++) if (p[j][1] >= y) { const [x0, y0] = p[j - 1], [x1, y1] = p[j]; px = x0 + (x1 - x0) * (y1 > y0 ? (y - y0) / (y1 - y0) : 0); break; }
+    aim = clamp(aim + (x - px) * T / Math.max(6, y), -2.2, 2.2);
+  }
+  plan.aim = aim; pvDirty = true;
+}
+const reAim = () => { if (plan.thru) setAimThrough(plan.thru.x, plan.thru.y); else pvDirty = true; };
 
 function freshPlan() {
   plan.spin = plan.spin || 1;
-  plan.ring = { x: 0, y: T }; plan.w = T; solveRing();
+  plan.ring = { x: 0, y: T }; plan.w = T; plan.thru = null; solveRing();
 }
 
 // ------------------------------------------------------------------ turns
@@ -248,7 +261,7 @@ function throwNow() {
   const noisy = !(L && L.step.exact);
   const real = noisy ? G.jitter(th, G.PLAYER, rand) : th;
   G.launch(sheet(), 0, real);
-  phase = 'run'; spaceArmed = false; sweptAny = 0; acc = 0;
+  phase = 'run'; spaceArmed = false; sweptAny = 0; acc = 0; meantHit = !ringMode();
   snd.thrown();
   if (mode === 'match') say(null, m.thrown < 4 && m.end === 0 ? 'Hold anywhere on the ice, or Space, to sweep. The dashed ring shows where it will stop if you leave it.' : '<i>Sweep it home.</i> Hold anywhere, or Space.', null, false);
   if (L) say(L.step.say()[0], L.step.run || 'Watch it go. See it bend as it slows?', null, false);
@@ -369,7 +382,10 @@ function title() {
 }
 
 function ladder(fromMenu) {
-  const paused = fromMenu && m && (mode === 'match' || mode === 'lesson') && phase !== 'card';
+  // an end card can be put back: keep its markup and its button
+  const v = $('veil'), go = $('goOn');
+  cardBack = fromMenu && mode === 'match' && phase === 'card' && go && !m.over ? { html: v.innerHTML, cls: v.className, on: go.onclick } : null;
+  const paused = fromMenu && m && (mode === 'match' || mode === 'lesson') && (phase !== 'card' || cardBack);
   phase = paused ? phase : 'idle';
   let rows = '';
   G.RIVALS.forEach((r, i) => {
@@ -382,7 +398,11 @@ function ladder(fromMenu) {
     <div class="btns">${paused ? '<button class="tile btn" id="resume">Carry on</button>' : ''}<button class="link" id="lessonL">The lesson</button></div></div>`);
   for (const b of $('veil').querySelectorAll('.rival')) b.onclick = () => startMatch(G.RIVALS[+b.dataset.i]);
   $('lessonL').onclick = () => startLesson();
-  if (paused) $('resume').onclick = () => closeVeil();
+  if (paused) $('resume').onclick = () => {
+    if (!cardBack) return closeVeil();
+    const c = cardBack; cardBack = null;
+    v.innerHTML = c.html; v.className = c.cls; v.dataset.at = String(performance.now()); $('goOn').onclick = c.on; focusFirst();
+  };
   focusFirst();
 }
 
@@ -520,12 +540,12 @@ sw.addEventListener('pointerdown', (e) => { if (phase === 'run' && active() && a
 sw.addEventListener('pointerup', ptrUp); sw.addEventListener('pointercancel', ptrUp);
 
 $('throw').onclick = () => throwNow();
-$('curlL').onclick = () => { plan.spin = 1; if (ringMode()) solveRing(); else pvDirty = true; controls(); };
-$('curlR').onclick = () => { plan.spin = -1; if (ringMode()) solveRing(); else pvDirty = true; controls(); };
+$('curlL').onclick = () => { plan.spin = 1; if (ringMode()) solveRing(); else reAim(); controls(); };
+$('curlR').onclick = () => { plan.spin = -1; if (ringMode()) solveRing(); else reAim(); controls(); };
 $('hurry').onclick = () => { hurry = !hurry; controls(); };
 $('mute').onclick = () => { save.mute = !save.mute; snd.setOn(!save.mute); store(); $('wave').style.opacity = save.mute ? 0 : 1; };
 $('wave').style.opacity = save.mute ? 0 : 1;
-$('menu').onclick = () => { if (mode === 'title') return; ladder(true); };
+$('menu').onclick = () => { if (mode === 'title' || $('resume')) return; ladder(true); };
 
 // the weight strip: each tile is its own band, and where you press inside it sets the weight
 const wEl = $('weights');
@@ -576,7 +596,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault(); if (lock.ring) return;
     const d = e.key === 'ArrowLeft' ? -step : step;
-    if (ringMode()) setRing(plan.ring.x + d, plan.ring.y); else { plan.aim = clamp(plan.aim + d * 0.6, -2.2, 2.2); pvDirty = true; }
+    if (ringMode()) setRing(plan.ring.x + d, plan.ring.y); else { plan.aim = clamp(plan.aim + d * 0.6, -2.2, 2.2); plan.thru = null; pvDirty = true; }
   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     e.preventDefault(); if (lock.weight && lock.ring) return;
     const d = (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 0.05 : 0.25);
@@ -714,7 +734,7 @@ function draw() {
       if (s.team === 0 && G.moving(s)) {
         const rp = G.restPoint(m.sheet, s);
         if (!rp.out) A.drawStone(g, X(rp.x), Y(rp.y), R * k * 1.15, 0, 0, 0.75, true);
-        else { g.save(); g.fillStyle = A.MANG; g.font = `italic ${Math.round(Math.max(13, k * 0.3))}px 'IM Fell English', serif`; g.textAlign = 'center'; g.globalAlpha = 0.85;
+        else if (!meantHit) { g.save(); g.fillStyle = A.MANG; g.font = `italic ${Math.round(Math.max(13, k * 0.3))}px 'IM Fell English', serif`; g.textAlign = 'center'; g.globalAlpha = 0.85;
           g.fillText('too heavy', X(clamp(rp.x, -1.6, 1.6)), Math.max(py0 + 30, Y(BACK + 0.35))); g.restore(); }
       }
     }
