@@ -102,6 +102,18 @@
   .reveal { display: block; margin: 4px auto 8px; width: min(220px, 60vw); aspect-ratio: 1; }
   .small { font-size: 14px; color: #5b4636; }
   a { color: var(--thread); }
+  /* phones held sideways: Home sits clear of a centred card, so use the height for the card */
+  @media (max-height: 500px) and (min-width: 560px) {
+    #shade { padding: 8px 12px; }
+    .card { padding: 16px 22px 14px; }
+    .card .sub { margin: 2px 0 6px; }
+    .card .how { margin-top: 4px; font-size: 15px; }
+    .card .how li { margin: 2px 0; }
+    .card .row { margin-top: 8px; }
+    .basket { grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 4px; }
+    .hoopBtn canvas { max-width: 84px; }
+    .reveal { width: min(150px, 34vh); margin: 0 auto 4px; }
+  }
 </style>
 </head>
 <body>

@@ -264,7 +264,7 @@ function handle(events) {
     } else if (e.type === 'bump') { if (Math.random() < .3) snd.bump(); }
     else if (e.type === 'won') { wonT = 0; snd.tune(); finishReveal(); }
     else if (e.type === 'lost') {
-      if (mode === 'play') { snd.sad(); setTimeout(showLost, 900); }
+      if (mode === 'play') { snd.sad(); const lost = g; setTimeout(() => { if (g === lost && mode === 'play') showLost(); }, 900); }
     }
   }
 }
@@ -462,10 +462,12 @@ function openCard(html, cls = '') {
   card.className = 'card cloth ' + cls;
   card.innerHTML = html;
   shade.hidden = false; paused = true;
+  card.scrollTop = 0; shade.scrollTop = 0;   // the card is reused: don't open a new one scrolled to where the last was left
   const btn = card.querySelector('button.main') || card.querySelector('button');
   if (btn && !TOUCH) btn.focus({ preventScroll: true });
 }
 function heading(txt, col = THREADS.R, cell = 7) {
+  if (H < 500 && W > H) cell = Math.min(cell, 5.5);   // sideways phones: keep the card's height for its words
   const h = document.createElement('h2'); h.append(stitchedText(txt, { col, cell })); h.setAttribute('aria-label', txt); return h;
 }
 function closeCard() { shade.hidden = true; card.innerHTML = ''; }
@@ -571,6 +573,7 @@ function showLost() {
 function showMenu() {
   if (mode !== 'play' && mode !== 'lesson') return;
   if (!shade.hidden) return;
+  if (g.state === 'won' || g.state === 'lost') return;   // its own card is on the way
   openCard(`<p class="sub">${g.hoop.name}, ${g.pct}% stitched</p>
     <div class="row" style="flex-direction:column;align-items:stretch;max-width:260px;margin-inline:auto">
       <button id="res" class="cloth main">Carry on</button>
@@ -654,7 +657,7 @@ cv.addEventListener('pointerdown', e => {
   snd.unlock();
   if (mode !== 'play' && mode !== 'lesson' || paused) return;
   ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ax: e.clientX, ay: e.clientY, t: performance.now(), moved: 0, last: -1 };
-  cv.setPointerCapture?.(e.pointerId);
+  try { cv.setPointerCapture(e.pointerId); } catch {}
 });
 cv.addEventListener('pointermove', e => {
   if (!ptr || e.pointerId !== ptr.id || paused) return;
