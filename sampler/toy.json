@@ -1,0 +1,10 @@
+{
+  "title": "Sampler",
+  "blurb": "A cross-stitch game: sew loops out from the hoop's border to stitch the pattern in, and keep your loose thread away from the moths.",
+  "added": "2026-12-08",
+  "category": "games",
+  "tags": ["cross-stitch", "embroidery", "sewing", "qix", "xonix", "territory", "moths", "game"],
+  "tape": "red",
+  "capture": { "width": 1200, "height": 900, "wait": 2500, "query": "?demo" },
+  "share": { "y": 50 }
+}

@@ -631,6 +631,15 @@ Curling on a frozen canal. Each end both sides slide four granite stones up the 
 
 Style: Delft blue on tin glaze. Cobalt brushwork with pooled edges, manganese for the rival's stones and the four-foot ring, crazing in the glaze, grout lines over everything, and the sheet painted as a tile tableau framed in a wall of windmill, skater and tulip tiles. Drag on the ice to aim on phones, arrows and Space on desktop.
 
+## 65. Sampler ✅
+*Borrows: Qix/Xonix territory capture, Victorian needlework samplers · Twist: the claimed land is cross-stitch, the cloth is printed with the pattern you're revealing, and the enemies are moths that snip loose thread*
+
+**Built 2026-12-08 as [`sampler/`](sampler/).** Added by the overnight run. A five-step lesson from Old Ada (move along the border, sew in, turn back, a moth arrives, wall it off to 60%), then five hoops: Home (two moths), Strawberries (three), The Brig Ann (three and a woolly bear that crawls the stitching), Tulips (four, one quick, and a bear), Night Owl (five moths, two bears, dark ground, 70%). Three needles a hoop; needles left are kept as French knots in the workbasket. Swipe anywhere (or arrow keys) to steer, tap/Space to stop on the border. Cut: a timer, moths that change speed, rotating the hoop, a stitched-score ledger.
+
+A territory game in an embroidery hoop. Your needle runs along the stitched border; steer it out into the bare aida and it lays a running stitch behind it. Come back to the stitching and the loop closes: the thread and every pocket of cloth no moth can reach are cross-stitched in, revealing the pattern printed in blue on the cloth. Moths flutter diagonally over the bare cloth and snip any loose thread they touch; cross your own thread and it tangles. Stitch three-quarters of the hoop to finish it.
+
+Style: counted cross-stitch everywhere: every claimed cell is an X with an under-leg, top leg, sheen and twist, the bare cloth is aida with weave holes and a stamped blue kit print, the hoop is beech with a brass clamp on a walnut worktable, and every heading in the UI is stitched in a 5×7 sampler alphabet. Panels are aida with backstitched (dashed) edges; body text in Old Standard TT.
+
 ---
 
 ## House rules (paste after each idea)

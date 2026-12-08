@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sampler</title>
+<meta name="description" content="A cross-stitch game: sew loops out from the hoop's border to stitch the pattern in, and keep your loose thread away from the moths.">
+<meta name="theme-color" content="#3a281d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cloth: #efe6cf; --cloth2: #e4d8bb; --ink: #3a2a20; --thread: #a8282f; --print: #4a6db0; --green: #2e6634;
+    --body: 'Old Standard TT', 'Iowan Old Style', Georgia, serif;
+    --aida: none; --xfill: none;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #3a281d; color: var(--ink); font: 400 17px/1.4 var(--body); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  /* a piece of aida with a backstitched edge: every panel, tag and button is one */
+  .cloth { background: var(--aida) var(--cloth); background-size: var(--aida-size, 10px); border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 3px 0 #b9a985, 0 6px 14px rgba(20,10,4,.45);
+    outline: 2px dashed var(--thread); outline-offset: -7px; position: relative; }
+  .cloth.green { outline-color: var(--green); }
+  .cloth.blue { outline-color: var(--print); }
+  button.cloth { padding: 11px 20px 10px; font-size: 18px; min-height: 46px; }
+  button.cloth:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 1px 0 #b9a985, 0 3px 8px rgba(20,10,4,.45); }
+  button.cloth.main { background: var(--xfill) var(--thread); background-size: var(--x-size, 12px); color: #fff4e6; outline-color: #fff2dd;
+    box-shadow: 0 3px 0 #6e1a1f, 0 6px 14px rgba(20,10,4,.45); text-shadow: 0 1px 0 #5a1216; }
+  button:focus-visible { outline-style: solid !important; outline-width: 3px !important; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  /* ---- the top bar. Home owns the first 60px */
+  #hudbg { position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 4; pointer-events: none; background: linear-gradient(#2a1c14 0, rgba(42,28,20,.92) 70%, rgba(42,28,20,0)); }
+  #hud { position: fixed; top: 0; left: 60px; right: 0; height: 58px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 4px; pointer-events: none; color: #f3e7cf; }
+  #hud > * { pointer-events: auto; }
+  #hname { margin-right: auto; min-width: 0; line-height: 1.05; }
+  #hname b { display: block; font-weight: 700; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+  #hname i { display: block; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #prog { display: flex; align-items: center; gap: 7px; }
+  #bar { position: relative; width: 120px; height: 18px; border-radius: 2px; background: var(--aida) var(--cloth); background-size: 9px; box-shadow: 0 0 0 2px #2a1c14, 0 0 0 3px #7a5c40; overflow: hidden; }
+  #bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--xfill) var(--thread); background-size: 9px; transition: width .35s; }
+  #bar b { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--ink); }
+  #pct { font-weight: 700; font-size: 18px; min-width: 3.2ch; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+  #lives { display: flex; gap: 2px; }
+  #lives svg { width: 15px; height: 32px; }
+  #lives svg.gone { opacity: .25; }
+  #menuBtn { width: 44px; height: 44px; padding: 0; font-size: 0; }
+  #menuBtn svg { width: 22px; height: 22px; }
+  @media (max-width: 520px) {
+    #hname i { display: none; }
+    #hname b { font-size: 16px; }
+    #bar { width: 70px; }
+    #pct { font-size: 15px; }
+    #lives svg { width: 13px; height: 28px; }
+  }
+  @media (max-width: 370px) { #hname { display: none; } #prog { margin-right: auto; } }
+
+  /* ---- Ada's notes in the lesson */
+  #coach { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); width: min(460px, calc(100vw - 24px));
+    padding: 16px 20px 15px 70px; pointer-events: none; font-size: 17px; line-height: 1.38; }
+  #coach .who { position: absolute; left: 14px; top: 14px; width: 44px; height: 44px; }
+  #coach p { margin: 0; }
+  #coach p + p { margin-top: 6px; }
+  #coach em { color: var(--thread); font-style: normal; font-weight: 700; }
+  #coach .step { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--print); margin-bottom: 3px; }
+  #coach button { pointer-events: auto; margin-top: 10px; }
+  #coach.hint { padding: 12px 18px; text-align: center; font-size: 16px; }
+  #coach.flash { animation: flash .5s; }
+  @keyframes flash { 0% { transform: translateX(-50%) scale(1.04); } 100% { transform: translateX(-50%) scale(1); } }
+  #coach[style*="top"] { bottom: auto; }
+  #coach.side { left: 16px; transform: none; bottom: 24px; width: 290px; }
+  #coach.side.flash { animation: none; }
+
+  /* ---- cards */
+  #shade { position: fixed; inset: 0; z-index: 10; background: rgba(28,16,10,.55); display: flex; align-items: center; justify-content: center; padding: 64px 12px 16px; overflow: auto; }
+  .card { width: min(440px, 100%); padding: 26px 26px 22px; text-align: center; max-height: 100%; overflow: auto; }
+  .card.wide { width: min(640px, 100%); }
+  .card h2 { margin: 0 0 6px; font-size: 0; }
+  .card h2 canvas { display: block; margin: 0 auto; max-width: 100%; }
+  .card .sub { font-style: italic; margin: 6px 0 14px; color: #5b4636; }
+  .card p { margin: 8px 0; }
+  .card .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .card .how { text-align: left; margin: 12px 4px 4px; padding: 0; list-style: none; }
+  .card .how li { position: relative; padding-left: 26px; margin: 6px 0; }
+  .card .how li::before { content: ''; position: absolute; left: 4px; top: .45em; width: 11px; height: 11px; background: var(--xfill) var(--thread); background-size: 11px; }
+  .basket { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+  @media (max-width: 460px) { .basket { grid-template-columns: repeat(2, 1fr); } }
+  .hoopBtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 10px; border-radius: 6px; }
+  .hoopBtn canvas { width: 100%; max-width: 132px; aspect-ratio: 1; }
+  @media (max-width: 460px) { .hoopBtn canvas { max-width: 104px; } .card.wide { padding: 20px 14px 18px; } }
+  .hoopBtn b { font-size: 15px; line-height: 1.1; }
+  .hoopBtn small { font-size: 13px; font-style: italic; color: #5b4636; min-height: 1.2em; }
+  .hoopBtn:hover:not(:disabled) { background: rgba(168,40,47,.08); }
+  .knots { color: var(--thread); letter-spacing: 2px; font-size: 14px; }
+  .reveal { display: block; margin: 4px auto 8px; width: min(220px, 60vw); aspect-ratio: 1; }
+  .small { font-size: 14px; color: #5b4636; }
+  a { color: var(--thread); }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hudbg"></div>
+<div id="hud" hidden>
+  <div id="hname"><b></b><i></i></div>
+  <div id="prog"><div id="bar"><i></i><b></b></div><span id="pct">0%</span></div>
+  <div id="lives"></div>
+  <button id="menuBtn" class="cloth" aria-label="Menu"><svg viewBox="0 0 22 22"><path d="M4 6h14M4 11h14M4 16h14" stroke="#3a2a20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 2"/></svg></button>
+</div>
+
+<div id="coach" class="cloth blue" hidden></div>
+<div id="shade" hidden><div id="card" class="card cloth" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
