@@ -160,11 +160,11 @@ $('card').addEventListener('click', e => {
   else if (d === 'page') begin('page', n);
   else if (d === 'pages') showPages();
   else if (d === 'title') { bot = null; showTitle(); }
-  else if (d === 'resume' || d === 'back') { closeCard(); }
+  else if (d === 'resume' || d === 'back') { closeCard(); if (endShown && g.status !== 'play') showEnd(g.status === 'won'); }
   else if (d === 'restart') begin('page', pageDef.id);
   else if (d === 'skip') { save.lesson = true; persist(); begin('page', 1); }
 });
-$('menuBtn').addEventListener('click', () => { S.unlock(); if (cardOpen) closeCard(); else showMenu(); });
+$('menuBtn').addEventListener('click', () => { S.unlock(); if (cardOpen) { if (!endShown) closeCard(); } else showMenu(); });
 $('fastBtn').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('fastBtn').classList.toggle('on', speed === 2); });
 const syncMute = () => { $('muteBtn').classList.toggle('on', S.isMuted()); $('wave').style.display = S.isMuted() ? 'none' : ''; };
 $('muteBtn').addEventListener('click', () => { S.unlock(); S.setMuted(!S.isMuted()); syncMute(); });
