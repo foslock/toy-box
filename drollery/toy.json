@@ -1,0 +1,10 @@
+{
+  "title": "Drollery",
+  "blurb": "Snails are eating an illuminated manuscript: ink knights, crossbowmen and killer hares into the margins, line by line, before the page is gone.",
+  "added": "2026-12-09",
+  "category": "games",
+  "tags": ["manuscript", "medieval", "snails", "tower defense", "lane defence", "knights", "game"],
+  "tape": "blue",
+  "capture": { "width": 1200, "height": 900, "wait": 2500, "query": "?demo" },
+  "share": { "y": 50 }
+}

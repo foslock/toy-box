@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Drollery</title>
+<meta name="description" content="Defend an illuminated manuscript from snails: ink the knights, crossbowmen and killer hares in the margins, lane by lane, before the page is eaten.">
+<meta name="theme-color" content="#274a8f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vel: #ecdcae; --vel2: #e0c98f; --ink: #2a1d14; --lapis: #274a8f; --lapis2: #1b3770; --verm: #c8321f; --verm2: #8e2214;
+    --gold: #d9a933; --gold2: #f3d26b; --green: #3d7a5a; --cream: #f7ecca;
+    --body: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+    --sc: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+    --black: 'UnifrakturCook', 'IM Fell English', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #1b3770; color: var(--ink); font: 400 18px/1.35 var(--body); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+
+  /* the top bar: sits on the page, Home owns the first 60px */
+  #hud { position: fixed; top: 12px; left: 60px; right: 14px; height: 44px; z-index: 5; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  #hname { margin-right: auto; min-width: 0; line-height: 1; }
+  #hname b { display: block; font: 700 25px/1 var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lapis2); }
+  #hname i { display: block; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  #inkbox { display: flex; align-items: center; gap: 6px; padding: 2px 12px 2px 6px; background: var(--ink); color: var(--gold2); border-radius: 22px; box-shadow: 0 0 0 2px var(--gold), 0 2px 0 2px #6b4c10; min-height: 38px; }
+  #inkbox svg { width: 26px; height: 26px; flex: none; }
+  #inkR { font: 400 21px/1 var(--sc); letter-spacing: .04em; min-width: 3ch; text-align: right; }
+  #inkA { font: italic 12px/1 var(--body); opacity: .75; min-width: 3ch; }
+  .rb { width: 38px; height: 38px; border-radius: 50%; background: var(--lapis); box-shadow: 0 0 0 2px var(--gold), 0 2px 0 2px #6b4c10; display: grid; place-items: center; color: var(--gold2); }
+  .rb svg { width: 20px; height: 20px; }
+  .rb:active { transform: translateY(1px); }
+  .rb.on { background: var(--verm); }
+
+  /* coach: a strip of gloss under the top bar */
+  #coach { position: fixed; left: 50%; transform: translateX(-50%); top: 62px; width: min(620px, calc(100vw - 28px)); z-index: 4; padding: 7px 14px 8px; text-align: center;
+    background: var(--cream); border: 2px solid var(--lapis); border-radius: 4px; box-shadow: 0 0 0 2px var(--gold), 0 4px 10px rgba(40,20,0,.3); pointer-events: none;
+    font-size: 17px; line-height: 1.22; min-height: 46px; display: grid; place-items: center; }
+  #coach b { font-family: var(--sc); font-weight: 400; color: var(--verm2); letter-spacing: .02em; }
+  #coach small { display: block; font-size: 13px; opacity: .7; font-style: italic; }
+  @media (max-width: 480px) { #hud { gap: 5px; right: 12px; } #hname b { font-size: 20px; } #hname i { font-size: 12px; } .rb { width: 33px; height: 33px; } .rb svg { width: 17px; height: 17px; }
+    #inkbox { padding: 2px 9px 2px 4px; min-height: 34px; } #inkA { display: none; } #inkR { font-size: 18px; min-width: 2ch; } #inkbox svg { width: 22px; height: 22px; } }
+  @media (max-height: 460px) { #coach { font-size: 15px; padding: 4px 10px; min-height: 38px; top: 58px; } }
+
+  /* cards: panels of vellum with a lapis frame and a gold edge */
+  #shade { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 14px; background: rgba(20,18,50,.4); }
+  .card { position: relative; width: min(470px, 100%); max-height: 100%; overflow: auto; padding: 22px 26px 22px; text-align: center;
+    background: var(--vel); border: 4px solid var(--lapis); border-radius: 6px; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--lapis2), 0 14px 40px rgba(0,0,0,.5);
+    overscroll-behavior: contain; touch-action: pan-y; }
+  .card::before { content: ''; position: absolute; inset: 5px; border: 1.5px solid var(--verm); border-radius: 3px; pointer-events: none; }
+  .card h1 { font: 700 54px/.95 var(--black); margin: 2px 0 4px; color: var(--lapis2); text-shadow: 2px 2px 0 var(--gold2); }
+  .card h2 { font: 700 34px/1 var(--black); margin: 2px 0 4px; color: var(--lapis2); text-shadow: 1px 1px 0 var(--gold2); }
+  .card p { margin: 8px 0; }
+  .card .sub { font-style: italic; opacity: .85; }
+  .card .row { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: stretch; }
+  .btn { font: 400 20px/1 var(--sc); letter-spacing: .05em; padding: 13px 18px 12px; min-height: 48px; background: var(--lapis); color: var(--cream); border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--gold), 0 3px 0 2px #6b4c10; }
+  .btn.main { background: var(--verm); }
+  .btn.quiet { background: var(--vel2); color: var(--ink); box-shadow: 0 0 0 2px var(--lapis), 0 3px 0 2px var(--lapis2); }
+  .btn:active { transform: translateY(2px); }
+  .btn:disabled { opacity: .45; }
+  .stars { font-size: 30px; color: var(--gold); letter-spacing: .1em; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
+  .stars i { font-style: normal; color: #b9a67a; }
+  .pages { display: grid; gap: 8px; margin-top: 12px; text-align: left; }
+  .pg { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; background: var(--cream); border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--lapis), 0 3px 0 2px var(--lapis2); }
+  .pg .n { font: 700 30px/1 var(--black); color: var(--verm); text-align: center; }
+  .pg b { display: block; font: 400 19px/1.1 var(--sc); }
+  .pg i { display: block; font-size: 14px; opacity: .8; }
+  .pg.lock { opacity: .5; box-shadow: 0 0 0 2px #8a7a5a; }
+  .pg .stars { font-size: 20px; }
+  .keys { font-size: 14px; opacity: .8; margin-top: 12px; line-height: 1.3; }
+  .nums { font-size: 15px; opacity: .85; font-style: italic; }
+  @media (max-height: 460px), (max-width: 380px) {
+    .card { padding: 12px 16px 14px; } .card h1 { font-size: 40px; } .card h2 { font-size: 27px; } .card .row { margin-top: 8px; gap: 7px; } .btn { padding: 9px 14px 8px; min-height: 40px; font-size: 18px; }
+    .card p { margin: 5px 0; font-size: 16px; } .pages { gap: 5px; margin-top: 8px; } .pg { padding: 5px 10px 5px 6px; }
+  }
+  @media (max-height: 460px) and (min-width: 600px) { .card.wide { width: min(640px, 100%); } .card.wide .row { flex-direction: row; } .card.wide .row .btn { flex: 1; } }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <div id="hname"><b></b><i></i></div>
+  <div id="inkbox" title="Ink"><svg id="inkIcon" viewBox="0 0 26 26"><path d="M7 22 Q4 22 4 18 Q4 13 9 11 L9 8 L17 8 L17 11 Q22 13 22 18 Q22 22 19 22 Z" fill="#274a8f" stroke="#f3d26b" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 8 Q18 3 23 1 Q19 5 18 8" fill="#f7ecca" stroke="#f3d26b" stroke-width="1" stroke-linejoin="round"/></svg><span id="inkR">C</span><span id="inkA">100</span></div>
+  <button id="fastBtn" class="rb" aria-label="Faster" title="Faster"><svg viewBox="0 0 20 20"><path d="M3 4 L10 10 L3 16 Z M10 4 L17 10 L10 16 Z" fill="currentColor"/></svg></button>
+  <button id="muteBtn" class="rb" aria-label="Sound" title="Sound"><svg viewBox="0 0 20 20"><path d="M3 8 H7 L12 4 V16 L7 12 H3 Z" fill="currentColor"/><path id="wave" d="M14.5 7 Q17 10 14.5 13 M16.5 4.5 Q20.5 10 16.5 15.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+  <button id="menuBtn" class="rb" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20"><path d="M3 5 H17 M3 10 H17 M3 15 H17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+</div>
+<div id="coach" hidden></div>
+<div id="shade" hidden><div id="card" class="card" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

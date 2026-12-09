@@ -640,6 +640,15 @@ A territory game in an embroidery hoop. Your needle runs along the stitched bord
 
 Style: counted cross-stitch everywhere: every claimed cell is an X with an under-leg, top leg, sheen and twist, the bare cloth is aida with weave holes and a stamped blue kit print, the hoop is beech with a brass clamp on a walnut worktable, and every heading in the UI is stitched in a 5×7 sampler alphabet. Panels are aida with backstitched (dashed) edges; body text in Old Standard TT.
 
+## 66. Drollery ✅
+*Borrows: Plants vs. Zombies lane defence, the knights-versus-snails jokes in medieval manuscript margins · Twist: the lawn is a page of a gospel book, the lanes are its lines of text, and the sun is ink*
+
+**Built 2026-12-09 as [`drollery/`](drollery/).** Added by the overnight run. A five-step lesson from Brother Anselm (place a Scribe, tap ink blots, a Crossbowman in a snail's line, a Knight against a helmeted snail, the Killer Hare on a crowd), then five folios: Incipit (three lines, plain snails), Of Helmets, Bookworms (fast ones, and the Hare), A Dark Gloss (three waves) and Explicit (the Great Snail in a mitre). Ink buys helpers and drips onto the page for you to tap; each line keeps one pumice stone that rolls away whatever reaches the margin once, and a second breach spoils the page. Stars are for how few pumice stones you needed. Cut: removing a placed helper, helper upgrades, more than four helpers, a daily folio.
+
+You are the scribe's friend. Snails creep in from the outer margin along the lines of a manuscript page; your helpers go in the squares of each line. Scribes make ink, Crossbowmen shoot down their own line, Knights hold it and strike, and a Killer Hare goes off once across three lines. Ink counts in Roman numerals. Tap a card then a square (or drag the card), tap blots to collect them; arrows, 1-4 and Space on desktop.
+
+Style: an illuminated manuscript. Vellum with pores and stains, a lapis border with gold dots and vermilion roundels, ghosted blackletter Latin on every line, flat-colour drolleries with iron-gall outlines and gilded snail trails, UnifrakturCook for headings and IM Fell for text, a manicule (the little pointing hand) for the tutorial.
+
 ---
 
 ## House rules (paste after each idea)
